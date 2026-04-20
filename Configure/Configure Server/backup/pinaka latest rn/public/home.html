@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+    
+
+    <button class="corner-button corner-button-3" onclick="goFullscreen()" title="Fullscreen">
+        <img src="/utility/images/fullscreen logo.svg" alt="Fullscreen" class="button-icon">
+    </button>
+    
+    <div class="title-container">
+        <h1 class="title">DEL PILAR ACADEMY</h1>
+        <h2 class="subtitle">Queueing System</h2>
+    </div>
+    <div class="button-container">
+        <button class="button receiver" onclick="navigateWithFullscreen('index.html')">Receiver</button>
+        <button class="button sender" onclick="navigateWithFullscreen('sender.html')">Sender</button>
+    </div>
+    
+    <script>
+        
+
+        function goFullscreen() {
+            const docElm = document.documentElement;
+            const fullscreenButton = document.querySelector('.corner-button-3');
+            
+            // Check if already in fullscreen
+            if (document.fullscreenElement || 
+                document.webkitFullscreenElement || 
+                document.mozFullScreenElement || 
+                document.msFullscreenElement) {
+                // Exit fullscreen
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                fullscreenButton.title = "Fullscreen";
+            } else {
+                // Enter fullscreen
+                if (docElm.requestFullscreen) {
+                    docElm.requestFullscreen();
+                } else if (docElm.webkitRequestFullscreen) {
+                    docElm.webkitRequestFullscreen();
+                } else if (docElm.mozRequestFullScreen) {
+                    docElm.mozRequestFullScreen();
+                } else if (docElm.msRequestFullscreen) {
+                    docElm.msRequestFullscreen();
+                }
+                fullscreenButton.title = "Exit Fullscreen";
+            }
+        }
+
+        function navigateWithFullscreen(url) {
+            // Add fullscreen parameter to URL and navigate
+            const separator = url.includes('?') ? '&' : '?';
+            const fullscreenUrl = url + separator + 'fullscreen=true';
+            window.location.href = fullscreenUrl;
+        }
+
+        // Check if we should restore fullscreen on page load
+        window.addEventListener('load', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const shouldFullscreen = urlParams.get('fullscreen');
+            
+            if (shouldFullscreen === 'true') {
+                // Simulate F11 key press after 1 second
+                setTimeout(() => {
+                    // Create and dispatch F11 key event
+                    const f11Event = new KeyboardEvent('keydown', {
+                        key: 'F11',
+                        keyCode: 122,
+                        which: 122,
+                        bubbles: true,
+                        cancelable: true
+                    });
+                    
+                    // Dispatch the event on the document
+                    document.dispatchEvent(f11Event);
+                    
+                    // Update button title if fullscreen button exists
+                    const fullscreenButton = document.querySelector('.corner-button-3');
+                    if (fullscreenButton) {
+                        fullscreenButton.title = "Exit Fullscreen";
+                    }
+                }, 1000); // 1 second delay
+            }
+        });
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "timestamp": "2025-09-01T07:21:49.010Z",
+  "backupFolder": "backup-2025-09-01T07-21-49",
+  "itemsBackedUp": [
+    "server.js",
+    "package.json",
+    "package-lock.json",
+    "README.md",
+    "start-server.bat",
+    "public",
+    "logic",
+    "uploads",
+    "utility",
+    "database"
+  ],
+  "excludedItems": [
+    "node_modules",
+    "backup"
+  ],
+  "totalFiles": 41,
+  "databaseIncluded": true,
+  "note": "Database files (SQLite) are now included in backups"
+}

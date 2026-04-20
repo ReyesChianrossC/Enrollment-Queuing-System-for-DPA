@@ -1,0 +1,20 @@
+{
+  "timestamp": "2025-08-17T23:26:10.801Z",
+  "backupFolder": "backup-2025-08-17T23-26-10",
+  "itemsBackedUp": [
+    "server.js",
+    "package.json",
+    "package-lock.json",
+    "README.md",
+    "start-server.bat",
+    "public",
+    "logic",
+    "uploads",
+    "utility"
+  ],
+  "excludedItems": [
+    "node_modules",
+    "backup"
+  ],
+  "totalFiles": 23
+}

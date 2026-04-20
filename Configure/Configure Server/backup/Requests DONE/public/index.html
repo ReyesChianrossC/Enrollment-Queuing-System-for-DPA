@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Player</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* CSS Variables for easy customization */
+        :root {
+            /* Box 1 (Now Serving) */
+            --box1-width: 85%;
+            --box1-height: 20vh;
+            --box1-margin: 0;
+            --box1-padding: 1rem;
+            
+            /* Box 2 (Queue Status) */
+            --box2-width: 85%;
+            --box2-height: 40vh;
+            --box2-margin: 2rem;
+            --box2-padding: 1rem;
+            
+            /* Box 3 (System Info) */
+            --box3-width: 85%;
+            --box3-height: 20vh;
+            --box3-margin: 2rem;
+            --box3-padding: 1rem;
+        }
+        
+        /* Bingo Grid Styles */
+        .bingo-container {
+            width: var(--bingo-grid-width);
+            max-width: 100%;
+            margin: 0;
+            padding: 0.75rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            height: var(--bingo-grid-height);
+            min-height: 0;
+            overflow: hidden;
+        }
+        
+
+        
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(15, 1fr);
+            gap: 2px;
+            margin: 0 auto 0 auto;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 0.125rem;
+            border-radius: 6px;
+            backdrop-filter: blur(15px);
+            border: var(--bingo-grid-border) solid rgba(96, 165, 250, 0.3);
+            width: var(--bingo-grid-width);
+            max-width: var(--bingo-grid-width);
+            height: var(--bingo-grid-height);
+            min-height: 100px;
+            overflow: visible;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            flex-shrink: 0;
+        }
+        
+        /* Fullscreen responsive behavior */
+        @media (min-width: 1920px) {
+            .bingo-grid {
+                width: 80%;
+                max-width: 80%;
+            }
+        }
+        
+        @media (min-width: 2560px) {
+            .bingo-grid {
+                width: 90%;
+                max-width: 90%;
+            }
+        }
+        
+        /* Custom scrollbar styling */
+        .bingo-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .bingo-grid::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 4px;
+        }
+        
+        .bingo-grid::-webkit-scrollbar-thumb {
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 4px;
+        }
+        
+        .bingo-grid::-webkit-scrollbar-thumb:hover {
+            background: rgba(96, 165, 250, 0.8);
+        }
+        
+        .bingo-cell {
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+            flex: 1 1 auto;
+            background: rgba(30, 41, 59, 0.9);
+            border: 0.5px solid #475569;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(6px, 0.7vw, 10px);
+            font-weight: 600;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .bingo-cell:hover {
+            background: rgba(96, 165, 250, 0.15);
+            border-color: #60a5fa;
+            transform: scale(1.002);
+            box-shadow: 0 0.25px 1px rgba(96, 165, 250, 0.3);
+            color: #f1f5f9;
+        }
+        
+        .bingo-cell.selected {
+            flex: 1 1 auto;
+            background: #3b82f6;
+            color: white;
+            border-color: #60a5fa;
+            transform: scale(1.005);
+            box-shadow: 0 0.4px 1.5px rgba(96, 165, 250, 0.5);
+        }
+        
+        .bingo-cell.selected:hover {
+            background: #2563eb;
+            transform: scale(1.008);
+            box-shadow: 0 0.5px 2px rgba(96, 165, 250, 0.6);
+        }
+        
+        .bingo-cell.skipped {
+            flex: 1 1 auto;
+            background: #ea580c;
+            color: white;
+            border-color: #ea580c;
+            transform: scale(1.002);
+            box-shadow: 0 0.25px 1px rgba(234, 88, 12, 0.4);
+        }
+        
+        .bingo-cell.skipped:hover {
+            background: #c2410c;
+            box-shadow: 0 0.4px 1.5px rgba(234, 88, 12, 0.5);
+        }
+        
+        /* Priority styling for bingo grid */
+        .bingo-cell.priority {
+            flex: 1 1 auto;
+            background: #a16207;
+            color: white;
+            border-color: #f59e0b;
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+        }
+        
+        .bingo-cell.priority:hover {
+            background: #ca8a04;
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+        }
+        
+        .bingo-cell.hidden {
+            flex: 1 1 auto;
+            background: rgba(15, 23, 42, 0.4);
+            color: #475569;
+            border-color: #1e293b;
+            opacity: 0.5;
+            transform: scale(0.95);
+            cursor: default;
+        }
+        
+        .bingo-cell.hidden:hover {
+            background: rgba(15, 23, 42, 0.6);
+            opacity: 0.7;
+            transform: scale(0.98);
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            padding: 0.5rem;
+            flex-shrink: 0;
+            grid-column: 1 / -1;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 8px;
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            width: var(--control-buttons-width);
+            height: var(--control-buttons-height);
+        }
+        
+        .control-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 80px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .skip-btn {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4);
+        }
+        
+        .skip-btn:hover {
+            background: linear-gradient(135deg, #b91c1c, #991b1b);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.6);
+        }
+        
+        .call-btn {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+        }
+        
+        .call-btn:hover {
+            background: linear-gradient(135deg, #047857, #065f46);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.6);
+        }
+        
+        .complete-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+        }
+        
+        .complete-btn:hover {
+            background: linear-gradient(135deg, #6d28d9, #5b21b6);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.6);
+        }
+        
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Two column container styling */
+        .two-column-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            gap: 1rem;
+        }
+
+        .column-left {
+            flex: 1;
+            background: linear-gradient(135deg, #059669, #047857);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .column-left:hover {
+            background: linear-gradient(135deg, #047857, #065f46);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.6);
+        }
+
+        .column-right {
+            flex: 1;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .column-right:hover {
+            background: linear-gradient(135deg, #b91c1c, #991b1b);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.6);
+        }
+
+
+        /* Video and Company Frame Flexbox Container */
+        .video-company-container {
+            display: flex;
+            flex-direction: column;
+            width: 80%;
+            margin-right: 0;
+            gap: 0;
+            height: 100vh;
+        }
+        
+        .left-frame {
+            width: 100%;
+            height: 88vh;
+            margin-right: 0;
+            background: #000000;
+            border-radius: 0.75rem 0 0 0;
+            position: relative;
+        }
+        
+        .left-frame video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0.75rem 0 0 0;
+        }
+        
+        /* Company Frame below video player */
+        .company-frame {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 0;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            position: relative;
+            flex: 1;
+            min-height: calc(12vh - 2rem);
+        }
+        
+        .company-frame .logo-link {
+            display: block;
+            margin-bottom: 0;
+        }
+        
+        .company-frame .academy-title {
+            font-size: clamp(1.5rem, 2.5vw, 3rem);
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: 0.1em;
+            line-height: 1.2;
+            background: linear-gradient(135deg, #87ceeb 0%, #5dade2 50%, #3498db 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0.25rem 0.5rem rgba(52, 152, 219, 0.3);
+            text-transform: uppercase;
+            color: #87ceeb;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .company-frame .delpa-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(96, 165, 250, 0.1);
+            background: linear-gradient(180deg, white 0%, white 75%, #d1d5db 100%) !important;
+            padding: 0.5rem;
+            margin-left: var(--logo-left-padding, 1rem);
+        }
+        
+        /* Dynamic padding based on window size */
+        :root {
+            --logo-left-padding: 0.5rem;
+        }
+        
+        @media (min-width: 768px) {
+            :root {
+                --logo-left-padding: 0.75rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            :root {
+                --logo-left-padding: 1rem;
+            }
+        }
+        
+        @media (min-width: 1440px) {
+            :root {
+                --logo-left-padding: 1.25rem;
+            }
+        }
+        
+        @media (min-width: 1920px) {
+            :root {
+                --logo-left-padding: 1.5rem;
+            }
+        }
+        
+        /* Right Sidebar Flexbox Container */
+        .right-sidebar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            gap: 1rem;
+            padding: 1rem;
+        }
+        
+        /* Now Serving Box (Number Display) */
+        .number-display {
+            width: var(--box1-width);
+            min-height: var(--box1-height);
+            margin: var(--box1-margin) auto;
+            padding: var(--box1-padding);
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 8px;
+            border: none;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(96, 165, 250, 0.1);
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        /* Responsive sizing for different screen sizes */
+        @media (max-width: 768px) {
+            .number-display {
+                width: 95%;
+                height: 20vh;
+            }
+        }
+        
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .number-display {
+                width: 90%;
+                height: 18vh;
+            }
+        }
+        
+        @media (min-width: 1025px) and (max-width: 1440px) {
+            .number-display {
+                width: 85%;
+                height: 16vh;
+            }
+        }
+        
+        @media (min-width: 1441px) {
+            .number-display {
+                width: 80%;
+                height: 14vh;
+            }
+        }
+        
+        .current-queue {
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .queue-label {
+            font-size: 1rem;
+            color: #94a3b8;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+        
+        .queue-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fbbf24;
+            text-shadow: 0 0 0.5rem rgba(251, 191, 36, 0.3);
+            display: block;
+        }
+        
+        .queue-stats {
+            text-align: center;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+        
+        .waiting-count {
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        .skipped-count {
+            color: #ea580c;
+            font-weight: 600;
+        }
+        
+        /* Box 2 Styling (Queue Status) */
+        .second-box {
+            width: var(--box1-width);
+            height: var(--box1-height);
+            margin: var(--box1-margin) auto;
+            padding: var(--box1-padding);
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 8px;
+            border: none;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(96, 165, 250, 0.1);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 4;
+        }
+        
+        /* Box 3 Styling (System Info) */
+        .third-box {
+            width: var(--box1-width);
+            height: var(--box1-height);
+            margin: var(--box1-margin) auto;
+            padding: var(--box1-padding);
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 8px;
+            border: none;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(96, 165, 250, 0.1);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .box-content {
+            text-align: center;
+        }
+        
+        .box-title {
+            font-size: 1.1rem;
+            color: #e2e8f0;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .box-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            padding: 0.25rem 0;
+        }
+        
+        .info-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        
+        .info-value {
+            font-size: 1rem;
+            color: #fbbf24;
+            font-weight: 700;
+        }
+        
+        /* Bingo Grid Styling for Box 2 - Consistent with main grid */
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(15, 1fr);
+            gap: 2px;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 41, 59, 0.8);
+            padding: 0.25rem;
+            border-radius: 4px;
+            backdrop-filter: blur(15px);
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+        
+        .bingo-cell {
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+            flex: 1 1 auto;
+            background: rgba(15, 23, 42, 0.9);
+            border: 0.5px solid #475569;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(6px, 0.8vw, 10px);
+            font-weight: 600;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.3);
+            /* Button-specific styling */
+            padding: 0;
+            margin: 0;
+            outline: none;
+            font-family: inherit;
+        }
+        
+        .bingo-cell:hover,
+        .bingo-cell:focus {
+            background: rgba(96, 165, 250, 0.15);
+            border-color: #60a5fa;
+            transform: scale(1.02);
+            box-shadow: 0 0.25px 1px rgba(96, 165, 250, 0.3);
+            color: #f1f5f9;
+        }
+        
+        .bingo-cell.selected {
+            flex: 1 1 auto;
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            border-color: #60a5fa;
+            transform: scale(1.05);
+            box-shadow: 0 0.4px 1.5px rgba(96, 165, 250, 0.5);
+        }
+        
+        .bingo-cell.blue-selected {
+            flex: 1 1 auto;
+            background: #3b82f6;
+            color: white;
+            border-color: #60a5fa;
+            transform: scale(1.05);
+            box-shadow: 0 0.4px 1.5px rgba(96, 165, 250, 0.5);
+        }
+        
+        /* Skipped styling for bingo grid */
+        .bingo-cell.skipped {
+            flex: 1 1 auto;
+            background: #ea580c;
+            color: white;
+            border-color: #ea580c;
+            transform: scale(1.002);
+            box-shadow: 0 0.25px 1px rgba(234, 88, 12, 0.4);
+        }
+        
+        .bingo-cell.skipped:hover {
+            background: #c2410c;
+            box-shadow: 0 0.4px 1.5px rgba(234, 88, 12, 0.5);
+        }
+        
+        /* Priority styling for bingo grid */
+        .bingo-cell.priority {
+            flex: 1 1 auto;
+            background: #a16207;
+            color: white;
+            border-color: #f59e0b;
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+        }
+        
+        .bingo-cell.priority:hover {
+            background: #ca8a04;
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+        }
+        
+        /* Hidden styling for bingo grid */
+        .bingo-cell.hidden {
+            flex: 1 1 auto;
+            background: rgba(15, 23, 42, 0.4);
+            color: #475569;
+            border-color: #1e293b;
+            opacity: 0.5;
+            transform: scale(0.95);
+            cursor: default;
+        }
+        
+        .bingo-cell.hidden:hover {
+            background: rgba(15, 23, 42, 0.6);
+            opacity: 0.7;
+            transform: scale(0.98);
+        }
+        
+        /* Control Buttons Styling */
+        .custom-control-buttons {
+            display: flex;
+            flex-direction: row;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            padding: 0.5rem;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 8px;
+            border: 1px solid rgba(96, 165, 250, 0.2);
+        }
+        
+        .control-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 80px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .call-btn {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+        }
+        
+        .call-btn:hover {
+            background: linear-gradient(135deg, #047857, #065f46);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.6);
+        }
+        
+        .skip-btn {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4);
+        }
+        
+        .skip-btn:hover {
+            background: linear-gradient(135deg, #b91c1c, #991b1b);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <button class="corner-button corner-button-3" onclick="goFullscreen()" title="Fullscreen">
+        <img src="/utility/images/fullscreen logo.svg" alt="Fullscreen" class="button-icon">
+    </button>
+    
+    <div class="video-company-container">
+        <div class="left-frame">
+            <video id="videoPlayer" controls>
+                <source src="/utility/videos/DelPa.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        
+        <!-- Company Frame below video player -->
+        <div class="company-frame">
+            <img src="/utility/images/delpa logo.png" alt="Delpa Logo" class="delpa-logo" onclick="window.location.href='/home.html'" style="cursor: pointer;">
+            <div class="academy-title">DEL PILAR ACADEMY</div>
+        </div>
+    </div>
+    <div class="video-container right-frame" style="background: rgba(15, 23, 42, 0.95); display: flex; flex-direction: column; justify-content: flex-start; padding: 1rem 1rem 1rem 1rem; padding-top: 1.5rem; gap: 0.5rem;">
+        <!-- Box 1: Now Serving Display - Priority Check -->
+        <div class="number-display">
+            <div class="current-queue">
+                <span class="queue-label">Now Serving:</span>
+                <span class="queue-number" id="currentQueueNumber">--</span>
+            </div>
+            <div class="queue-stats">
+                <span class="waiting-count" id="waitingCount">0</span> waiting
+                <div id="priorityInfo" style="display: none;">
+                    <span style="color: #f59e0b; font-weight: 600;">⭐ PRIORITY</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Box 2: Bingo Grid Frame -->
+        <div class="second-box">
+            <div class="bingo-grid" id="bingoGrid">
+                <!-- Grid will be generated by JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Box 3: Control Buttons Frame -->
+        <div class="third-box">
+            <div class="two-column-container">
+                <button class="column-left" onclick="addToQueueSequentially()">Queue</button>
+                <button class="column-right" onclick="undoLastQueue()" id="undoButton">Undo</button>
+            </div>
+        </div>
+        
+    </div>
+    <script>
+        // Audio functionality for index.html with comprehensive error handling
+        async function playAudio(number) {
+            try {
+                // Safety check: ensure we have a valid number
+                if (!number || isNaN(number) || number <= 0) {
+                    console.log(`🚫 Invalid number for audio: ${number}`);
+                    return;
+                }
+                
+                // Edge case: Check if audio is supported
+                if (typeof Audio === 'undefined') {
+                    console.error('❌ Audio API not supported in this browser');
+                    return;
+                }
+                
+                // Edge case: Check if number is too large (prevent excessive audio files)
+                if (number > 999) {
+                    console.warn(`⚠️ Number ${number} is very large, may cause performance issues`);
+                }
+                
+                // Convert number to string and split into individual digits
+                const digits = number.toString().split('');
+                console.log(`🎵 Playing complete announcement for number ${number} (digits: ${digits.join(', ')})`);
+                
+                // Edge case: Validate all required audio files exist before playing
+                const audioValidation = await validateCompleteAudioFiles(digits);
+                if (!audioValidation.valid) {
+                    console.error(`❌ Missing audio files: ${audioValidation.missing.join(', ')}`);
+                    return;
+                }
+                
+                // Play complete announcement sequence
+                await playCompleteAnnouncement(digits);
+                
+                console.log(`✅ Complete announcement playback completed for number ${number}`);
+                
+            } catch (error) {
+                console.error(`❌ Error in playAudio for number ${number}:`, error);
+                throw error; // Re-throw for caller to handle
+            }
+        }
+        
+        // Validate that all required audio files exist for complete announcement
+        async function validateCompleteAudioFiles(digits) {
+            const missing = [];
+            const valid = [];
+            
+            // Check required audio files: "number", digits, and "please proceed to the cashier's office"
+            const requiredFiles = [
+                'number',
+                ...digits,
+                'please proceed to the cashier\'s office'
+            ];
+            
+            for (const file of requiredFiles) {
+                try {
+                    const audio = new Audio(`/utility/audio/audio/${file}.wav`);
+                    // Check if audio can be loaded
+                    await new Promise((resolve, reject) => {
+                        audio.addEventListener('canplaythrough', resolve, { once: true });
+                        audio.addEventListener('error', reject, { once: true });
+                        audio.load();
+                        // Timeout after 2 seconds
+                        setTimeout(() => reject(new Error('Audio load timeout')), 2000);
+                    });
+                    valid.push(file);
+                } catch (error) {
+                    missing.push(file);
+                    console.warn(`⚠️ Audio file for "${file}" not available:`, error.message);
+                }
+            }
+            
+            return {
+                valid: missing.length === 0,
+                missing,
+                available: valid
+            };
+        }
+        
+        // Function to play complete announcement sequence with proper delays and comprehensive error handling
+        async function playCompleteAnnouncement(digits) {
+            try {
+                console.log('🎵 Starting complete announcement sequence');
+                
+                // Step 1: Play "Number"
+                console.log('🔊 Step 1: Playing "Number"');
+                await playAudioFile('number');
+                
+                // Add delay between "Number" and the actual number
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                // Step 2: Play each digit of the number
+                console.log(`🔊 Step 2: Playing digits: ${digits.join(', ')}`);
+                for (let i = 0; i < digits.length; i++) {
+                    const digit = digits[i];
+                    
+                    // Edge case: Validate digit is valid
+                    if (!digit || isNaN(digit) || digit < 0 || digit > 9) {
+                        console.warn(`⚠️ Invalid digit: ${digit}, skipping`);
+                        continue;
+                    }
+                    
+                    await playAudioFile(digit);
+                    
+                    // Add delay between digits (but not after the last digit)
+                    if (i < digits.length - 1) {
+                        await new Promise(resolve => setTimeout(resolve, 300));
+                    }
+                }
+                
+                // Add delay between number and "please proceed"
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                // Step 3: Play "Please proceed to the cashier's office"
+                console.log('🔊 Step 3: Playing "Please proceed to the cashier\'s office"');
+                await playAudioFile('please proceed to the cashier\'s office');
+                
+                console.log('✅ Complete announcement sequence finished');
+                
+            } catch (error) {
+                console.error('❌ Error in complete announcement sequence:', error);
+                throw error;
+            }
+        }
+        
+        // Helper function to play a single audio file with error handling
+        async function playAudioFile(filename) {
+            try {
+                const audio = new Audio(`/utility/audio/audio/${filename}.wav`);
+                
+                // Edge case: Set audio properties for better compatibility
+                audio.preload = 'auto';
+                audio.volume = 1.0;
+                
+                // Create a promise-based audio playback
+                const audioPromise = new Promise((resolve, reject) => {
+                    // Set timeout for audio playback
+                    const timeoutId = setTimeout(() => {
+                        reject(new Error(`Audio playback timeout for "${filename}"`));
+                    }, 15000); // 15 second timeout (longer for longer phrases)
+                    
+                    audio.onended = () => {
+                        clearTimeout(timeoutId);
+                        resolve();
+                    };
+                    
+                    audio.onerror = (error) => {
+                        clearTimeout(timeoutId);
+                        reject(new Error(`Audio error for "${filename}": ${error.message || 'Unknown error'}`));
+                    };
+                    
+                    audio.onabort = () => {
+                        clearTimeout(timeoutId);
+                        reject(new Error(`Audio playback aborted for "${filename}"`));
+                    };
+                });
+                
+                // Play the audio file
+                await audio.play();
+                
+                // Wait for audio to complete or error
+                await audioPromise;
+                
+                console.log(`✅ Successfully played "${filename}"`);
+                
+            } catch (error) {
+                console.error(`❌ Error playing audio file "${filename}":`, error);
+                throw error;
+            }
+        }
+        
+        // Function to play audio when a number is called with comprehensive edge case handling
+        async function checkForCalledNumbers() {
+            try {
+                // Initialize processed calls tracking if it doesn't exist
+                if (!window.processedCalledNumbers) {
+                    window.processedCalledNumbers = new Set();
+                    console.log('🔒 Initializing processed calls tracking');
+                }
+                
+                // Edge case: Prevent audio during page transitions or when not fully loaded
+                if (document.readyState !== 'complete') {
+                    console.log('⏳ Page not fully loaded, skipping audio check');
+                    return;
+                }
+                
+                // Edge case: Prevent audio when page is hidden (user switched tabs)
+                if (document.hidden) {
+                    console.log('🚫 Page hidden, skipping audio check');
+                    return;
+                }
+                
+                // Use the dedicated called numbers endpoint instead of filtering the general queue
+                // This ensures we only get numbers that are currently called and not completed
+                const response = await fetch('/api/called/numbers');
+                
+                // Edge case: Check if the API call failed
+                if (!response.ok) {
+                    console.error(`❌ API call failed: ${response.status} ${response.statusText}`);
+                    return;
+                }
+                
+                const calledNumbers = await response.json();
+                
+                // Safety check: ensure we have valid data
+                if (!Array.isArray(calledNumbers)) {
+                    console.log('⚠️ Invalid response format, skipping audio check');
+                    return;
+                }
+                
+                // Edge case: Handle empty response
+                if (calledNumbers.length === 0) {
+                    console.log('ℹ️ No called numbers found - setting halt flag and stopping audio');
+                    shouldHaltAudio = true;
+                    stopAllAudio();
+                    return;
+                }
+                
+                console.log(`🔍 Found ${calledNumbers.length} currently called numbers:`, calledNumbers.map(n => n.queue_number));
+                
+                // Filter for only numbers with "called" status
+                const activeCalledNumbers = calledNumbers.filter(cn => cn.status === 'called');
+                console.log(`🔍 Active called numbers (status='called'): ${activeCalledNumbers.length}`, activeCalledNumbers.map(n => n.queue_number));
+                
+                // If no active called numbers, set halt flag and stop audio
+                if (activeCalledNumbers.length === 0) {
+                    console.log('🛑 No active called numbers found - setting halt flag to stop any ongoing audio');
+                    shouldHaltAudio = true;
+                    stopAllAudio();
+                    return;
+                }
+                
+                // Reset halt flag since we have active called numbers
+                shouldHaltAudio = false;
+                
+                // Process each called number with comprehensive validation
+                for (const calledNumber of activeCalledNumbers) {
+                    try {
+                        // Edge case: Validate the calledNumber object structure
+                        if (!calledNumber || typeof calledNumber !== 'object') {
+                            console.warn('⚠️ Invalid calledNumber object:', calledNumber);
+                            continue;
+                        }
+                        
+                        // CRITICAL: Check if this number is completed or has any other invalid status - if so, skip it entirely
+                        if (calledNumber.status === 'completed' || calledNumber.status === 'skipped' || !calledNumber.status) {
+                            console.log(`🚫 Skipping ${calledNumber.queue_number} - status is ${calledNumber.status || 'undefined'}`);
+                            continue;
+                        }
+                        
+                        // CRITICAL: Only process numbers with status 'called' (this is the called numbers endpoint)
+                        if (calledNumber.status !== 'called') {
+                            console.log(`🚫 Skipping ${calledNumber.queue_number} - expected status 'called' but got '${calledNumber.status}'`);
+                            continue;
+                        }
+                        
+                        // Additional safety: ensure the number has a valid queue_number
+                        if (!calledNumber.queue_number || isNaN(calledNumber.queue_number) || calledNumber.queue_number <= 0) {
+                            console.log(`🚫 Skipping invalid number - queue_number: ${calledNumber.queue_number}`);
+                            continue;
+                        }
+                        
+                        // Edge case: Check for duplicate processing with timestamp validation
+                        const callKey = `call_${calledNumber.queue_number}_${calledNumber.called_at || Date.now()}`;
+                        
+                        // Simple check: only process calls that haven't been processed in this session
+                        if (!window.processedCalledNumbers.has(callKey)) {
+                            // Additional check: don't start new audio if audio is already playing
+                            if (isAudioPlaying) {
+                                console.log(`🚫 Audio already playing, skipping ${calledNumber.queue_number} for now`);
+                                continue;
+                            }
+                            
+                            // Additional check: don't start new audio if halt flag is set
+                            if (shouldHaltAudio) {
+                                console.log(`🛑 Halt flag is set, skipping ${calledNumber.queue_number}`);
+                                continue;
+                            }
+                            
+                            console.log(`🎤 Playing audio for called number: ${calledNumber.queue_number} (every 4 seconds)`);
+                            
+                            // Play the audio once every 4 seconds until halted
+                            try {
+                                await playAudioWithRepeats(calledNumber.queue_number, 0);
+                                
+                                // Mark this call as processed
+                                window.processedCalledNumbers.add(callKey);
+                                console.log(`✅ Marked ${calledNumber.queue_number} as processed`);
+                                
+                                // Edge case: Clean up old processed calls to prevent memory leaks
+                                if (window.processedCalledNumbers.size > 100) {
+                                    const oldKeys = Array.from(window.processedCalledNumbers).slice(0, 50);
+                                    oldKeys.forEach(key => window.processedCalledNumbers.delete(key));
+                                    console.log('🧹 Cleaned up old processed calls to prevent memory leaks');
+                                }
+                                
+                            } catch (audioError) {
+                                console.error(`❌ Audio playback failed for ${calledNumber.queue_number}:`, audioError);
+                                // Don't mark as processed if audio failed
+                            }
+                        } else {
+                            console.log(`⏭️ Skipping ${calledNumber.queue_number} - already processed`);
+                        }
+                        
+                    } catch (numberError) {
+                        console.error(`❌ Error processing called number:`, calledNumber, numberError);
+                        continue; // Continue with next number
+                    }
+                }
+                
+            } catch (error) {
+                console.error('❌ Error checking for called numbers:', error);
+                
+                // Edge case: Reset processed calls on critical errors
+                if (error.message.includes('fetch') || error.message.includes('network')) {
+                    console.log('🔄 Network error detected, resetting processed calls tracking');
+                    window.processedCalledNumbers.clear();
+                }
+            }
+        }
+        
+        // Global flag to prevent overlapping audio playback
+        let isAudioPlaying = false;
+        
+        // Global flag to halt audio playback immediately
+        let shouldHaltAudio = false;
+        
+        // Function to stop all currently playing audio
+        function stopAllAudio() {
+            try {
+                // Get all audio elements on the page
+                const audioElements = document.querySelectorAll('audio');
+                audioElements.forEach(audio => {
+                    if (!audio.paused) {
+                        audio.pause();
+                        audio.currentTime = 0;
+                        console.log('🛑 Stopped audio element');
+                    }
+                });
+                
+                // Also try to stop any Audio objects that might be playing
+                // This is a bit tricky since we can't directly access them, but we can set the halt flag
+                console.log('🛑 Audio halt flag set - any ongoing audio playback will stop');
+            } catch (error) {
+                console.error('❌ Error stopping audio:', error);
+            }
+        }
+        
+        // Function to play audio once every 4 seconds until halted
+        async function playAudioWithRepeats(number, repeatCount) {
+            try {
+                // Safety check: ensure we have a valid number
+                if (!number || isNaN(number) || number <= 0) {
+                    console.log(`🚫 Invalid number for audio with repeats: ${number}`);
+                    return;
+                }
+                
+                // Check if audio is already playing
+                if (isAudioPlaying) {
+                    console.log(`🚫 Audio already playing, skipping number ${number}`);
+                    return;
+                }
+                
+                // Set the flag to prevent overlapping
+                isAudioPlaying = true;
+                console.log(`🎵 Starting audio loop for number ${number} - playing once every 4 seconds until halted`);
+                
+                let playCount = 0;
+                
+                // Continuous loop until halt flag is set
+                while (!shouldHaltAudio) {
+                    playCount++;
+                    console.log(`🔄 Playing audio ${playCount} for number ${number}`);
+                    
+                    // Play the audio once
+                    await playAudio(number);
+                    console.log(`🎵 Play ${playCount} completed for number ${number}`);
+                    
+                    // Check for halt after playing
+                    if (shouldHaltAudio) {
+                        console.log(`🛑 HALT detected after play ${playCount} for number ${number} - stopping audio playback`);
+                        return;
+                    }
+                    
+                    // Wait 4 seconds before next play (if not halted)
+                    console.log(`⏳ Waiting 4 seconds before next play for number ${number}`);
+                    
+                    // Wait 4 seconds (4000ms) before the next play, but check for halt every 100ms
+                    for (let i = 0; i < 40; i++) { // 40 * 100ms = 4000ms
+                        if (shouldHaltAudio) {
+                            console.log(`🛑 HALT detected during 4-second wait for number ${number} - stopping audio playback`);
+                            return;
+                        }
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                    
+                    // Final check before starting next play
+                    if (shouldHaltAudio) {
+                        console.log(`🛑 HALT detected before starting next play for number ${number} - stopping audio playback`);
+                        return;
+                    }
+                }
+                
+                console.log(`🛑 Audio loop stopped for number ${number} after ${playCount} plays`);
+                
+            } catch (error) {
+                console.error(`❌ Error in playAudioWithRepeats for number ${number}:`, error);
+                throw error; // Re-throw for caller to handle
+            } finally {
+                // Always reset the flag when done (success or error)
+                isAudioPlaying = false;
+                console.log(`🔓 Audio playback flag reset for number ${number}`);
+            }
+        }
+
+        
+        function goFullscreen() {
+            const docElm = document.documentElement;
+            const fullscreenButton = document.querySelector('.corner-button-3');
+            
+            // Check if already in fullscreen
+            if (document.fullscreenElement || 
+                document.webkitFullscreenElement || 
+                document.mozFullScreenElement || 
+                document.msFullscreenElement) {
+                // Exit fullscreen
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                fullscreenButton.title = "Fullscreen";
+            } else {
+                // Enter fullscreen
+                if (docElm.requestFullscreen) {
+                    docElm.requestFullscreen();
+                } else if (docElm.webkitRequestFullscreen) {
+                    docElm.webkitRequestFullscreen();
+                } else if (docElm.mozRequestFullScreen) {
+                    docElm.mozRequestFullScreen();
+                } else if (docElm.msRequestFullscreen) {
+                    docElm.msRequestFullscreen();
+                }
+                fullscreenButton.title = "Exit Fullscreen";
+            }
+        }
+
+        // Mouse movement detection with delay
+        let mouseTimeout;
+        const fullscreenButton = document.querySelector('.corner-button-3');
+
+        document.addEventListener('mousemove', function() {
+            // Show button
+            fullscreenButton.classList.add('show');
+            
+            // Clear existing timeout
+            clearTimeout(mouseTimeout);
+            
+            // Hide button after 1 second of no mouse movement
+            mouseTimeout = setTimeout(function() {
+                fullscreenButton.classList.remove('show');
+            }, 1000);
+        });
+
+        // Hide button initially
+        fullscreenButton.classList.remove('show');
+    </script>
+
+    <!-- Auto-playlist: dynamically load videos from /utility/videos, extract duration and switch -->
+    <script>
+        (function () {
+            let playlist = [];
+            let currentVideoIndex = 0;
+            let switchTimeout = null;
+
+            function scheduleNextSwitch(videoElement) {
+                clearTimeout(switchTimeout);
+                const durationSeconds = Number.isFinite(videoElement.duration) ? videoElement.duration : 0;
+                const remainingMs = Math.max(0, (durationSeconds - (videoElement.currentTime || 0)) * 1000);
+                // Small buffer to ensure we don't switch too early
+                const bufferMs = 200;
+                switchTimeout = setTimeout(() => {
+                    currentVideoIndex = (currentVideoIndex + 1) % playlist.length;
+                    loadAndPlayCurrent();
+                }, remainingMs + bufferMs);
+                console.log(`📺 Now playing: ${playlist[currentVideoIndex]} — duration=${durationSeconds.toFixed(2)}s`);
+            }
+
+            function loadAndPlayCurrent() {
+                const video = document.getElementById('videoPlayer');
+                if (!video) return;
+                clearTimeout(switchTimeout);
+                // Append cache buster to ensure fresh metadata load if same URL repeats
+                const currentSrc = playlist[currentVideoIndex];
+                const src = currentSrc + (currentSrc.includes('?') ? '&' : '?') + 't=' + Date.now();
+                if (video.src !== location.origin + src) {
+                    video.pause();
+                    video.src = src;
+                    video.load();
+                } else {
+                    // If source is already set, just reschedule based on metadata
+                    scheduleNextSwitch(video);
+                }
+                // Try play after metadata for better UX; fallback try immediately
+                const tryPlay = () => video.play().catch(() => {});
+                if (Number.isFinite(video.duration)) {
+                    scheduleNextSwitch(video);
+                    tryPlay();
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const video = document.getElementById('videoPlayer');
+                if (!video) return;
+
+                // Wire up video events once
+                video.addEventListener('loadedmetadata', function () {
+                    scheduleNextSwitch(video);
+                    video.play().catch(() => {});
+                });
+
+                video.addEventListener('ended', function () {
+                    clearTimeout(switchTimeout);
+                    if (playlist.length === 0) return;
+                    currentVideoIndex = (currentVideoIndex + 1) % playlist.length;
+                    loadAndPlayCurrent();
+                });
+
+                // Reschedule on seek to keep timing accurate
+                video.addEventListener('seeked', function () { scheduleNextSwitch(video); });
+
+                // Fetch dynamic playlist from server
+                fetch('/api/videos')
+                    .then(r => r.ok ? r.json() : [])
+                    .then(items => {
+                        const urls = Array.isArray(items) ? items.map(i => i.url) : [];
+                        // Fallback to existing two if none found
+                        playlist = urls.length > 0 ? urls : [
+                            '/utility/videos/DelPa.mp4',
+                            '/utility/videos/sakurasou-op.mp4'
+                        ];
+                        currentVideoIndex = 0;
+                        loadAndPlayCurrent();
+                    })
+                    .catch(() => {
+                        // Network error fallback
+                        playlist = [
+                            '/utility/videos/DelPa.mp4',
+                            '/utility/videos/sakurasou-op.mp4'
+                        ];
+                        currentVideoIndex = 0;
+                        loadAndPlayCurrent();
+                    });
+            });
+        })();
+    </script>
+
+    <!-- Queue Management Script -->
+    <script>
+        // Bingo grid management
+        let selectedNumbers = new Set();
+        let completedNumbers = new Set();
+        let skippedNumbers = new Set();
+        
+        // Function to handle number selection (for compatibility)
+        function selectNumber(number) {
+            if (selectedNumbers.has(number)) {
+                // Deselect the number
+                selectedNumbers.delete(number);
+            } else {
+                // Select the number
+                selectedNumbers.add(number);
+            }
+            
+            // updateCalledNumbersGrid(); // Function not defined in index.html
+            console.log('Selected numbers:', Array.from(selectedNumbers));
+        }
+        
+        // Function to mark number as completed
+        function markNumberCompleted(number) {
+            selectedNumbers.delete(number);
+            // The database will be updated by the server when completeCurrent() is called
+            // We just need to refresh the grid to show the updated status
+            // updateCalledNumbersGrid(); // Function not defined in index.html
+        }
+        
+        // Function to mark number as skipped
+        function markNumberSkipped(number) {
+            selectedNumbers.delete(number);
+            // The database will be updated by the server when skipCurrent() is called
+            // We just need to refresh the grid to show the updated status
+            // updateCalledNumbersGrid(); // Function not defined in index.html
+        }
+        
+        // Function to update cell visual state based on status
+        function updateCellVisualState(number, status) {
+            const cell = document.querySelector(`[data-number="${number}"]`);
+            if (!cell) return;
+            
+            // Remove all status classes first
+            cell.classList.remove('selected', 'skipped', 'hidden');
+            
+            // Apply appropriate class based on status
+            switch (status) {
+                case 'waiting':
+                    cell.classList.add('selected');
+                    break;
+                case 'skipped':
+                    cell.classList.add('skipped');
+                    break;
+                case 'completed':
+                    cell.classList.add('hidden');
+                    break;
+            }
+        }
+        
+        // Queue management functions - Simplified for index.html
+        async function loadQueueData() {
+            try {
+                // Load queue statistics
+                const statsResponse = await fetch('/api/queue/stats');
+                const statsData = await statsResponse.json();
+                
+                if (statsData) {
+                    document.getElementById('waitingCount').textContent = statsData.waiting || 0;
+                }
+                
+                console.log('Queue data loaded - Waiting:', statsData ? statsData.waiting : 0);
+            } catch (error) {
+                console.error('Error loading queue data:', error);
+            }
+        }
+
+
+
+
+
+        async function addToQueue() {
+            try {
+                const response = await fetch('/api/queue/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Added to queue:', result);
+                    loadQueueData(); // Refresh the display
+                    // await loadQueueTable(); // Function not defined in index.html
+                } else {
+                    console.error('Failed to add to queue');
+                }
+            } catch (error) {
+                console.error('Error adding to queue:', error);
+            }
+        }
+
+        async function completeCurrent() {
+            try {
+                const response = await fetch('/api/queue/complete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Completed current queue:', result);
+                    loadQueueData(); // Refresh the display
+                    // await loadQueueTable(); // Function not defined in index.html
+                    
+                    // Mark selected numbers as completed
+                    selectedNumbers.forEach(number => {
+                        markNumberCompleted(number);
+                    });
+                    
+                    // Refresh the called numbers grid to show updated statuses
+                    // await updateCalledNumbersGrid(); // Function not defined in index.html
+                } else {
+                    console.error('Failed to complete current queue');
+                }
+            } catch (error) {
+                console.error('Error completing current queue:', error);
+            }
+        }
+
+        async function skipCurrent() {
+            try {
+                const response = await fetch('/api/queue/skip', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Skipped current queue:', result);
+                    loadQueueData(); // Refresh the display
+                    // await loadQueueTable(); // Function not defined in index.html
+                    
+                    // Mark selected numbers as skipped
+                    selectedNumbers.forEach(number => {
+                        markNumberSkipped(number);
+                    });
+                } else {
+                    console.error('Failed to skip current queue');
+                }
+            } catch (error) {
+                console.error('Error skipping current queue:', error);
+            }
+        }
+
+                // Queue sequential highlighting functionality with proper undo priority
+        let currentQueueIndex = 0;
+        let undoButton = null;
+        let addedNumbers = []; // Track added numbers in order for proper undo
+        
+        async function addToQueueSequentially() {
+            const bingoGrid = document.getElementById('bingoGrid');
+            const cells = bingoGrid.children;
+            
+            // Find the next sequential number that should be added
+            let nextNumber = null;
+            let nextCell = null;
+            
+            // First, find what the next number should be (1, 2, 3, 4, etc.)
+            if (addedNumbers.length === 0) {
+                // If no numbers added yet, start with 1
+                nextNumber = 1;
+            } else {
+                // Find the next number in sequence
+                const sortedNumbers = [...addedNumbers].sort((a, b) => a - b);
+                const maxNumber = Math.max(...sortedNumbers);
+                
+                // Look for the next number after the highest one
+                for (let i = 1; i <= 60; i++) {
+                    if (i > maxNumber && !addedNumbers.includes(i)) {
+                        nextNumber = i;
+                        break;
+                    }
+                }
+                
+                // If we didn't find a higher number, look for the first missing number
+                if (!nextNumber) {
+                    for (let i = 1; i <= 60; i++) {
+                        if (!addedNumbers.includes(i)) {
+                            nextNumber = i;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            if (nextNumber) {
+                // Find the cell with this number
+                nextCell = document.querySelector(`[data-number="${nextNumber}"]`);
+                
+                if (nextCell) {
+                    // Add the number to the queue database FIRST
+                    try {
+                        const response = await fetch('/api/queue/add', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            const result = await response.json();
+                            console.log('Added to queue:', result);
+                            
+                            // Track this number for undo functionality
+                            addedNumbers.push(nextNumber);
+                            
+                            // NOW add blue to the found cell AFTER successful database operation
+                            nextCell.classList.add('blue-selected');
+                            
+                            // Display update
+                            await loadQueueData();
+                            
+                            // Update the bingo grid to show the number as selected
+                            // But preserve the blue-selected class we just added
+                            updateCellVisualState(nextNumber, 'waiting', false, false);
+                            
+                            // Ensure the blue-selected class is maintained
+                            if (!nextCell.classList.contains('blue-selected')) {
+                                nextCell.classList.add('blue-selected');
+                            }
+                            
+                            console.log(`Added number ${nextNumber} to queue and updated display`);
+                        } else {
+                            console.error('Failed to add to queue');
+                            alert('Failed to add number to queue. Please try again.');
+                            return;
+                        }
+                    } catch (error) {
+                        console.error('Error adding to queue:', error);
+                        alert('Error adding number to queue. Please try again.');
+                        return;
+                    }
+                    
+                    // Enable undo button after adding a number
+                    if (undoButton) {
+                        undoButton.disabled = false;
+                    }
+                    
+                    console.log(`Added and highlighted number ${nextNumber}`);
+                }
+            } else {
+                // All numbers are in the queue, reset
+                // Remove blue from all cells
+                Array.from(cells).forEach(cell => {
+                    cell.classList.remove('blue-selected');
+                });
+                // Disable undo button when reset
+                if (undoButton) {
+                    undoButton.disabled = true;
+                }
+                console.log('Reset queue highlighting - all numbers are in queue');
+            }
+        }
+        
+        async function undoLastQueue() {
+            if (addedNumbers.length > 0) {
+                // Get the last added number (LIFO - Last In, First Out)
+                const lastAddedNumber = addedNumbers.pop();
+                const bingoGrid = document.getElementById('bingoGrid');
+                const cellToUndo = document.querySelector(`[data-number="${lastAddedNumber}"]`);
+                
+                if (cellToUndo) {
+                    // Remove blue from the cell
+                    cellToUndo.classList.remove('blue-selected');
+                    
+                    // Remove the number from the queue database
+                    try {
+                        const response = await fetch(`/api/queue/delete/${lastAddedNumber}`, {
+                            method: 'DELETE'
+                        });
+                        
+                        if (response.ok) {
+                            const result = await response.json();
+                            console.log('Removed from queue:', result);
+                            
+                            // Display update
+                            await loadQueueData();
+                            
+                            // Update the bingo grid to remove the selected state
+                            updateCellVisualState(lastAddedNumber, 'waiting', false, false);
+                            
+                            console.log(`Removed number ${lastAddedNumber} from queue and updated display`);
+                        } else {
+                            console.error('Failed to remove from queue');
+                            alert('Failed to remove number from queue. Please try again.');
+                            // Re-add the number to our tracking if deletion failed
+                            addedNumbers.push(lastAddedNumber);
+                            return;
+                        }
+                    } catch (error) {
+                        console.error('Error removing from queue:', error);
+                        alert('Error removing number from queue. Please try again.');
+                        return;
+                    }
+                    
+                    // Update currentQueueIndex to reflect the undone action
+                    if (currentQueueIndex > 0) {
+                        currentQueueIndex--;
+                    }
+                    
+                    // Disable undo button if no more numbers to undo
+                    if (addedNumbers.length === 0) {
+                        if (undoButton) {
+                            undoButton.disabled = true;
+                        }
+                    }
+                    
+                    console.log(`Undid number ${lastAddedNumber}, remaining: ${addedNumbers.length}`);
+                }
+            } else {
+                console.log('No numbers to undo');
+            }
+        }
+        
+            // Function to update Now Serving display with Next in Line logic
+            async function updateNowServing() {
+                try {
+                    const currentQueueElement = document.getElementById('currentQueueNumber');
+                    const priorityInfoElement = document.getElementById('priorityInfo');
+                    const queueLabelElement = document.querySelector('.queue-label');
+                    
+                    // Check for called numbers first
+                    const calledResponse = await fetch('/api/called/numbers');
+                    if (calledResponse.ok) {
+                        const calledNumbers = await calledResponse.json();
+                        
+                        // Filter for numbers that are currently called (not completed/skipped)
+                        const activeCalledNumbers = calledNumbers.filter(cn => cn.status === 'called');
+                        
+                        if (activeCalledNumbers.length > 0) {
+                            // There are called numbers - show "Now Serving:" with most recent called number
+                            const mostRecentCalled = activeCalledNumbers[0]; // Assuming they're ordered by most recent first
+                            currentQueueElement.textContent = mostRecentCalled.queue_number;
+                            queueLabelElement.textContent = 'Now Serving:';
+                            
+                            // Check if this is a priority number
+                            if (mostRecentCalled.priority === 1) {
+                                priorityInfoElement.style.display = 'block';
+                                console.log(`🎯 Now Serving: called priority number ${mostRecentCalled.queue_number}`);
+                            } else {
+                                priorityInfoElement.style.display = 'none';
+                                console.log(`⏰ Now Serving: called number ${mostRecentCalled.queue_number}`);
+                            }
+                            return; // Exit early - we're showing called number
+                        }
+                    }
+                    
+                    // No called numbers - show "Next in Line:" with next number
+                    queueLabelElement.textContent = 'Next in Line:';
+                    
+                    // Check for priority numbers first
+                    const priorityResponse = await fetch('/api/queue/priority');
+                    if (priorityResponse.ok) {
+                        const priorityData = await priorityResponse.json();
+                        
+                        if (priorityData.priorityNumber) {
+                            // We have a priority number - display it as next in line
+                            currentQueueElement.textContent = priorityData.priorityNumber;
+                            priorityInfoElement.style.display = 'block';
+                            console.log(`🎯 Next in Line: Priority number ${priorityData.priorityNumber}`);
+                            return;
+                        }
+                    }
+                    
+                    // No priority number - get next waiting number
+                    const nextResponse = await fetch('/api/queue/next');
+                    if (nextResponse.ok) {
+                        const nextData = await nextResponse.json();
+                        
+                        if (nextData.nextNumber !== null && nextData.nextNumber !== undefined) {
+                            currentQueueElement.textContent = nextData.nextNumber;
+                            priorityInfoElement.style.display = 'none';
+                            console.log(`⏰ Next in Line: Next number ${nextData.nextNumber}`);
+                        } else {
+                            // No next number available - empty queue
+                            currentQueueElement.textContent = '--';
+                            priorityInfoElement.style.display = 'none';
+                            console.log('📋 Next in Line: No numbers in queue');
+                        }
+                    } else {
+                        // Fallback if API fails
+                        currentQueueElement.textContent = '--';
+                        priorityInfoElement.style.display = 'none';
+                        console.log('📋 Next in Line: API error, showing default');
+                    }
+                } catch (error) {
+                    console.error('Error updating Now Serving:', error);
+                }
+            }
+        
+        // Load queue data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing bingo grid system...');
+            
+            // Priority system is now handled through database queries
+            
+            // Initialize undo button reference and set to disabled initially
+            undoButton = document.getElementById('undoButton');
+            if (undoButton) {
+                undoButton.disabled = true;
+            }
+            
+            loadQueueData();
+            
+            // Initialize the bingo grid system
+            initializeBingoGrid();
+            
+            // Initialize audio monitoring for called numbers
+            window.lastProcessedCall = null;
+            
+            // Clear any existing processed calls to prevent audio playback on page load
+            // This ensures fresh state when navigating from other pages
+            window.processedCalledNumbers = new Set();
+            console.log('🧹 Cleared processed calls tracking for fresh start');
+            
+            // Initialize Now Serving display
+            updateNowServing();
+            
+            // Function to automatically check for and add back skipped numbers
+            async function checkAndAddBackWasSkippedNumbers() {
+                try {
+                    // Get all queue numbers to check for skipped status
+                    const response = await fetch('/api/queue/numbers');
+                    const queueNumbers = await response.json();
+                    
+                    // DEBUG: Log all queue numbers to see their actual statuses
+                    console.log('🔍 DEBUG: Raw database data before processing:');
+                    queueNumbers.forEach(item => {
+                        console.log(`  Number ${item.queue_number}: Status=${item.status}, Priority=${item.priority}, Created=${item.created_date}, Skipped=${item.skipped_date || 'N/A'}`);
+                    });
+                    
+                    // Find numbers with skipped status
+                    const wasSkippedNumbers = queueNumbers.filter(q => q.status === 'skipped');
+                    
+                    console.log(`🔍 Found ${wasSkippedNumbers.length} numbers with 'skipped' status in database`);
+                    
+                    if (wasSkippedNumbers.length > 0) {
+                        console.log(`🔄 Found ${wasSkippedNumbers.length} skipped numbers, adding them back to waiting queue...`);
+                        console.log(`⚠️ WARNING: This will change skipped numbers from ORANGE to BLUE automatically!`);
+                        
+                        // Process each skipped number
+                        for (const skippedNumber of wasSkippedNumbers) {
+                            try {
+                                console.log(`🔄 Converting Number ${skippedNumber.queue_number}: Status=skipped (ORANGE) → Status=waiting (BLUE)`);
+                                
+                                // Change status from skipped back to waiting
+                                const updateResponse = await fetch(`/api/queue/status/${skippedNumber.queue_number}`, {
+                                    method: 'PUT',
+                                    headers: {
+                                        'Content-Type': 'application/json'
+                                    },
+                                    body: JSON.stringify({ status: 'waiting' })
+                                });
+                                
+                                if (updateResponse.ok) {
+                                    console.log(`✅ Number ${skippedNumber.queue_number} status changed from skipped (ORANGE) → waiting (BLUE)`);
+                                } else {
+                                    console.warn(`⚠️ Failed to update number ${skippedNumber.queue_number} status`);
+                                }
+                            } catch (error) {
+                                console.error(`❌ Error updating number ${skippedNumber.queue_number}:`, error);
+                            }
+                        }
+                        
+                        // After processing all skipped numbers, update the displays
+                        await loadQueueData();
+                        console.log(`✅ All skipped numbers processed and displays updated`);
+                    } else {
+                        console.log('ℹ️ No skipped numbers found in database - all numbers are either waiting, called, or completed');
+                    }
+                } catch (error) {
+                    console.error('❌ Error checking for skipped numbers:', error);
+                }
+            }
+            
+            // Refresh queue data every 2 seconds
+            setInterval(loadQueueData, 2000);
+            
+            // Check for priority numbers every 2 seconds
+            setInterval(updateNowServing, 2000);
+            
+            // Check for and automatically add back skipped numbers every 2 seconds
+            setInterval(checkAndAddBackWasSkippedNumbers, 2000);
+            
+            // Start audio monitoring immediately but with a simple approach
+            setInterval(checkForCalledNumbers, 2000);
+            console.log('🔊 Audio monitoring system initialized - checking for called numbers every 2 seconds');
+        });
+
+        // Initialize bingo grid system
+        function initializeBingoGrid() {
+            const bingoGrid = document.getElementById('bingoGrid');
+            
+            // Create bingo grid with numbers 1-60
+            function createBingoGrid() {
+                const rows = 15;
+                const cols = 4;
+                const totalNumbers = 60;
+                
+                for (let row = 0; row < rows; row++) {
+                    for (let col = 0; col < cols; col++) {
+                        const number = row * cols + col + 1;
+                        if (number <= totalNumbers) {
+                            const cell = document.createElement('button');
+                            cell.className = 'bingo-cell';
+                            cell.textContent = number;
+                            cell.dataset.number = number;
+                            cell.type = 'button'; // Prevent form submission
+                            
+                            bingoGrid.appendChild(cell);
+                        }
+                    }
+                }
+            }
+            
+            // Load existing queue numbers from database
+            async function loadQueueFromDatabase() {
+                try {
+                    const response = await fetch('/api/queue/numbers');
+                    const queueNumbers = await response.json();
+                    
+                    // Clear existing visual states
+                    document.querySelectorAll('.bingo-cell').forEach(cell => {
+                        cell.classList.remove('selected', 'skipped', 'hidden', 'blue-selected', 'priority');
+                    });
+                    
+                    // Clear our tracking and rebuild it
+                    addedNumbers = [];
+                    
+                    // Process each queue numbers and update visual state
+                    console.log('🔄 Processing queue numbers from database:');
+                    console.log(`📊 Total queue numbers received: ${queueNumbers.length}`);
+                    
+                    // Count statuses and skipped numbers
+                    const statusCounts = {};
+                    const skippedCount = queueNumbers.filter(q => q.was_skipped === 1).length;
+                    queueNumbers.forEach(item => {
+                        statusCounts[item.status] = (statusCounts[item.status] || 0) + 1;
+                    });
+                    console.log('📊 Status breakdown:', statusCounts);
+                    console.log(`🟠 Skipped numbers (was_skipped=1): ${skippedCount}`);
+                    
+                    queueNumbers.forEach(item => {
+                        const isPriority = item.status === 'waiting' && item.priority === 1;
+                        const isSkipped = item.was_skipped === 1;
+                        console.log(`📋 Database Entry: Number=${item.queue_number}, Status=${item.status}, Priority=${isPriority}, WasSkipped=${isSkipped}, Created=${item.created_date}, Skipped=${item.skipped_date || 'N/A'}`);
+                        
+                        // Determine the effective status for display
+                        let displayStatus = item.status;
+                        if (isSkipped && item.status === 'waiting') {
+                            displayStatus = 'skipped';
+                            console.log(`🔄 Number ${item.queue_number}: Status=waiting but was_skipped=1, treating as SKIPPED`);
+                        }
+                        
+                        updateCellVisualState(item.queue_number, displayStatus, isPriority);
+                        
+                        // Add to our tracking for undo functionality (waiting numbers only, but not skipped ones)
+                        if (item.status === 'waiting' && !isSkipped) {
+                            addedNumbers.push(item.queue_number);
+                        }
+                    });
+                    
+                    // After updating visual states, restore blue-selected class for tracked numbers
+                    addedNumbers.forEach(number => {
+                        const cell = document.querySelector(`[data-number="${number}"]`);
+                        if (cell && cell.classList.contains('selected')) {
+                            cell.classList.add('blue-selected');
+                        }
+                    });
+                    
+                    // Check for priority numbers in the database and highlight them
+                    const priorityNumbers = queueNumbers.filter(q => q.status === 'waiting' && q.priority === 1);
+                    if (priorityNumbers.length > 0) {
+                        priorityNumbers.forEach(priorityItem => {
+                            console.log(`🎯 Checking priority number ${priorityItem.queue_number} in bingo grid`);
+                            const priorityCell = document.querySelector(`[data-number="${priorityItem.queue_number}"]`);
+                            if (priorityCell) {
+                                // Force priority styling regardless of database status
+                                priorityCell.classList.remove('selected', 'hidden', 'blue-selected', 'skipped');
+                                priorityCell.classList.add('priority');
+                                console.log(`✅ Priority number ${priorityItem.queue_number} highlighted in bingo grid`);
+                            }
+                        });
+                    }
+                    
+                    console.log('Visual states updated for all queue numbers');
+                    
+                    // Update undo button state
+                    if (undoButton) {
+                        undoButton.disabled = addedNumbers.length === 0;
+                    }
+                    
+                    console.log('Queue loaded from database:', queueNumbers);
+                    console.log('Added numbers tracking:', addedNumbers);
+                    
+                    // Now Serving update removed
+                    
+                    // Also update the main queue display
+                    await loadQueueData();
+                } catch (error) {
+                    console.error('Failed to load queue from database:', error);
+                }
+            }
+            
+
+            
+            // Update cell visual state based on status
+            function updateCellVisualState(number, status, isPriority = false) {
+                const cell = document.querySelector(`[data-number="${number}"]`);
+                if (!cell) return;
+                
+                // Check if this number should preserve blue-selected class
+                const shouldPreserveBlue = addedNumbers.includes(number);
+                
+                // Remove all status classes first, but preserve blue-selected if needed
+                cell.classList.remove('selected', 'skipped', 'hidden', 'priority');
+                if (!shouldPreserveBlue) {
+                    cell.classList.remove('blue-selected');
+                }
+                
+                // Apply appropriate class based on status
+                switch (status) {
+                    case 'waiting':
+                        // Check if this is a priority number
+                        if (isPriority) {
+                            cell.classList.add('priority');
+                            console.log(`🎯 Number ${number}: Status=${status}, Class=priority, Color=golden/orange, Priority=true`);
+                        } else {
+                            cell.classList.add('selected');
+                            // Only add blue-selected if not already present and should be preserved
+                            if (!shouldPreserveBlue) {
+                                cell.classList.add('blue-selected');
+                            }
+                            console.log(`🔵 Number ${number}: Status=${status}, Class=selected, Color=blue, Priority=false`);
+                        }
+                        break;
+                    
+                    case 'called':
+                        cell.classList.add('hidden'); // Dark/unselected when called
+                        console.log(`⚫ Number ${number}: Status=${status}, Class=hidden, Color=dark/unselected`);
+                        break;
+                    case 'skipped':
+                        cell.classList.add('skipped'); // Orange when skipped
+                        console.log(`🟠 Number ${number}: Status=${status}, Class=skipped, Color=orange`);
+                        // Remove any other status classes to ensure skipped takes precedence
+                        cell.classList.remove('selected', 'blue-selected', 'priority');
+                        break;
+                    case 'completed':
+                        cell.classList.add('hidden'); // Dark/unselected when completed
+                        console.log(`✅ Number ${number}: Status=${status}, Class=hidden, Color=dark/unselected`);
+                        break;
+                    default:
+                        console.log(`❓ Number ${number}: Status=${status}, Class=unknown, Color=unknown`);
+                        break;
+                }
+                
+                // Log final cell state after all classes are applied
+                const finalClasses = Array.from(cell.classList).filter(cls => 
+                    ['selected', 'skipped', 'hidden', 'priority', 'blue-selected'].includes(cls)
+                );
+                console.log(`📊 Number ${number} Final State: Classes=[${finalClasses.join(', ')}], Status=${status}, Priority=${isPriority}`);
+            }
+            
+            // Function removed - Now Serving functionality disabled
+            
+            // Initialize the grid and load queue data
+            createBingoGrid();
+            loadQueueFromDatabase();
+            
+            // Set up periodic sync with database (every 2 seconds)
+            setInterval(loadQueueFromDatabase, 2000);
+        }
+
+
+
+
+
+
+    </script>
+</body>
+</html>

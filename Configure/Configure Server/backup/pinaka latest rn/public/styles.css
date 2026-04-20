@@ -1,0 +1,773 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #000000;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.video-container {
+    width: 50%;
+    height: 80vh;
+    background: #0f172a;
+    padding: 0.3125rem;
+    box-shadow: 0 0.625rem 1.875rem rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    border-radius: 0.75rem;
+}
+
+.right-frame {
+    padding: 0;
+}
+
+.left-frame {
+    width: 80%;
+    height: 88vh;
+    margin-right: 0;
+    background: #000000;
+    border-radius: 0.75rem;
+    position: relative;
+    z-index: 100;
+}
+
+.right-frame {
+    width: 20%;
+    height: 100vh;
+    margin-left: 0;
+    display: flex;
+    flex-direction: column;
+    background: #1e293b;
+    border-radius: 0.75rem 0.75rem 0 0;
+    padding: 1rem;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1000;
+}
+
+/* Number display styles */
+.number-display {
+    background: rgba(15, 23, 42, 0.8);
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    border: 2px solid rgba(96, 165, 250, 0.3);
+    backdrop-filter: blur(15px);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.number-display .current-queue {
+    margin-bottom: 1rem;
+}
+
+.number-display .queue-label {
+    font-size: 1rem;
+    color: #94a3b8;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.number-display .queue-number {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #fbbf24;
+    text-shadow: 0 0 1rem rgba(251, 191, 36, 0.3);
+    display: block;
+}
+
+.number-display .queue-stats {
+    font-size: 0.875rem;
+    color: #64748b;
+}
+
+.number-display .waiting-count {
+    color: #10b981;
+    font-weight: 600;
+}
+
+/* Called numbers container styles */
+.called-numbers-container {
+    flex: 1;
+    background: rgba(15, 23, 42, 0.8);
+    padding: 1rem;
+    border-radius: 0.75rem;
+    border: 2px solid rgba(96, 165, 250, 0.3);
+    backdrop-filter: blur(15px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.called-numbers-container h3 {
+    color: #e2e8f0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    text-align: center;
+    border-bottom: 2px solid rgba(96, 165, 250, 0.3);
+    padding-bottom: 0.5rem;
+}
+
+.called-numbers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding: 0.5rem;
+    justify-items: center;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.called-number-btn {
+    background: rgba(30, 41, 59, 0.9);
+    color: #cbd5e1;
+    border: 2px solid #475569;
+    border-radius: 0.5rem;
+    padding: 0.75rem 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.called-number-btn:hover {
+    background: rgba(96, 165, 250, 0.15);
+    border-color: #60a5fa;
+    transform: scale(1.05);
+    box-shadow: 0 4px 16px rgba(96, 165, 250, 0.3);
+    color: #f1f5f9;
+}
+
+.called-number-btn.completed {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+}
+
+.called-number-btn.completed:hover {
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+    box-shadow: 0 4px 16px rgba(5, 150, 105, 0.5);
+}
+
+.called-number-btn.skipped {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+.called-number-btn.skipped:hover {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.5);
+}
+
+/* Selected state for queue number buttons */
+.called-number-btn.selected {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+    color: white !important;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4) !important;
+    border: 2px solid #60a5fa !important;
+    transform: scale(1.05);
+}
+
+.called-number-btn.selected:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.6) !important;
+    transform: scale(1.08);
+}
+
+/* Control buttons styles */
+.control-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 1rem;
+    padding: 0.5rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.control-btn {
+    padding: 0.75rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.control-btn.skip-btn {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+.control-btn.skip-btn:hover {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.5);
+    transform: scale(1.05);
+}
+
+.control-btn.call-btn {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+}
+
+.control-btn.call-btn:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.5);
+    transform: scale(1.05);
+}
+
+.control-btn.complete-btn {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+}
+
+.control-btn.complete-btn:hover {
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+    box-shadow: 0 4px 16px rgba(5, 150, 105, 0.5);
+    transform: scale(1.05);
+}
+
+.bottom-frame {
+    width: 80%;
+    height: 12vh;
+    background: #0f172a;
+    margin-left: 0;
+    margin-top: 0;
+    position: absolute;
+    top: 88vh;
+    left: 0;
+    box-shadow: 0 -0.25rem 1rem rgba(0, 0, 0, 0.2);
+    padding: 0;
+    border-radius: 0;
+}
+
+.video-container video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}
+
+
+
+
+
+
+
+.bottom-grid-container {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(1, 1fr);
+    gap: 0;
+    padding: 0.25rem;
+}
+
+.bottom-grid-item {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid #475569;
+    border-radius: 0.375rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.1);
+    min-height: 0;
+    flex: 1;
+}
+
+.delpa-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: transparent;
+    border-radius: 0.25rem;
+    display: block;
+}
+
+.bottom-grid-item:first-child {
+    padding: 0.25rem;
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    border-radius: 0.5rem;
+    border: 2px solid #60a5fa;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+}
+
+.bottom-grid-item:first-child:hover {
+    background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+    transform: scale(1.02);
+    box-shadow: 0 0.25rem 0.5rem rgba(59, 130, 246, 0.4);
+}
+
+.logo-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+}
+
+@keyframes pulseGlow {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.academy-title {
+    grid-column: 3 / 10;
+    font-size: 40px;
+    font-weight: 700;
+    color: #f8fafc;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    word-wrap: break-word;
+    overflow: hidden;
+    padding: 0.5rem;
+    margin: 0;
+    text-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.3);
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    border-radius: 0.5rem;
+    border: 2px solid #60a5fa;
+    line-height: 1.2;
+}
+
+.academy-text {
+    grid-column: 3 / 10;
+    font-size: 80px;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    word-wrap: break-word;
+    overflow: hidden;
+}
+
+/* Hide bottom frame tiles 2 and 10 */
+.bottom-grid-item:nth-child(2),
+.bottom-grid-item:nth-child(4) {
+    visibility: hidden;
+    opacity: 0;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .left-frame {
+        width: 80%;
+        height: 88vh;
+    }
+    
+    .right-frame {
+        width: 20%;
+        height: 100vh;
+    }
+    
+    .bottom-frame {
+        width: 80%;
+        height: 12vh;
+    }
+    
+    .huge-merged-cell,
+    .huge-merged-cell-2,
+    .huge-merged-cell-3 {
+        font-size: 104px;
+    }
+    
+    .academy-title {
+        font-size: 32px;
+    }
+    
+
+}
+
+@media (max-width: 480px) {
+    .left-frame {
+        width: 80%;
+        height: 88vh;
+    }
+    
+    .right-frame {
+        width: 20%;
+        height: 100vh;
+    }
+    
+    .bottom-frame {
+        width: 80%;
+        height: 12vh;
+    }
+    
+    .huge-merged-cell,
+    .huge-merged-cell-2,
+    .huge-merged-cell-3 {
+        font-size: 88px;
+    }
+    
+    .academy-title {
+        font-size: 24px;
+    }
+    
+
+} 
+
+.corner-button-3 {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    right: auto;
+    width: 80px;
+    height: 80px;
+    font-size: 32px;
+    font-weight: 700;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.3);
+    z-index: 2000;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.8);
+}
+
+.corner-button-3:hover {
+    transform: scale(1.05);
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.4);
+}
+
+.corner-button-3 img {
+    width: 40px;
+    height: 40px;
+    color: #ffffff;
+    filter: brightness(0) invert(1);
+    object-fit: contain;
+}
+
+/* Show fullscreen button on mouse movement */
+.corner-button-3.show {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: scale(1) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Ensure button is hidden by default */
+.corner-button-3 {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transform: scale(0.8) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Queue Management Styles */
+.queue-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+}
+
+.queue-display {
+    text-align: center;
+    color: #f8fafc;
+}
+
+.current-queue {
+    margin-bottom: 0.5rem;
+}
+
+.queue-label {
+    font-size: 0.875rem;
+    color: #94a3b8;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.queue-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fbbf24;
+    text-shadow: 0 0 0.5rem rgba(251, 191, 36, 0.3);
+    display: block;
+}
+
+.queue-stats {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.waiting-count {
+    color: #10b981;
+    font-weight: 600;
+}
+
+.queue-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    align-items: center;
+    justify-content: center;
+}
+
+.queue-btn {
+    background: linear-gradient(135deg, #334155 0%, #475569 100%);
+    color: #f8fafc;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.1);
+    min-width: 5rem;
+}
+
+.queue-btn:hover {
+    background: linear-gradient(135deg, #475569 0%, #64748b 100%);
+    transform: translateY(-0.0625rem);
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.2);
+}
+
+.queue-btn:active {
+    transform: translateY(0);
+}
+
+.complete-btn {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+}
+
+.complete-btn:hover {
+    background: linear-gradient(135deg, #047857 0%, #059669 100%);
+}
+
+.skip-btn {
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+}
+
+.skip-btn:hover {
+    background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+}
+
+/* Responsive adjustments for queue elements */
+@media (max-width: 768px) {
+    .queue-number {
+        font-size: 1.5rem;
+    }
+    
+    .queue-btn {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.6875rem;
+        min-width: 4rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .queue-number {
+        font-size: 1.25rem;
+    }
+    
+    .queue-btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.625rem;
+        min-width: 3.5rem;
+    }
+}
+
+/* Queue Status Styles for Grid Items */
+.completed-status {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #10b981 !important;
+    box-shadow: 0 0 0.5rem rgba(16, 185, 129, 0.3) !important;
+}
+
+.skipped-status {
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #ef4444 !important;
+    box-shadow: 0 0 0.5rem rgba(239, 68, 68, 0.3) !important;
+}
+
+.waiting-status {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    border-color: #10b981;
+    box-shadow: 0 0.125rem 0.5rem rgba(16, 185, 129, 0.3);
+}
+
+/* Queue Table Styles */
+.queue-table-container {
+    width: 100%;
+    padding: 1rem;
+    background: #1e293b;
+    border-radius: 0.75rem;
+    margin-top: 1rem;
+}
+
+.queue-table-container h3 {
+    color: #f8fafc;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.queue-table-wrapper {
+    overflow-x: auto;
+    border-radius: 0.5rem;
+    border: 1px solid #475569;
+}
+
+.queue-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #334155;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.queue-table th {
+    background: #1e293b;
+    color: #f8fafc;
+    font-weight: 600;
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid #475569;
+    font-size: 0.875rem;
+}
+
+.queue-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #475569;
+    color: #e2e8f0;
+    font-size: 0.875rem;
+}
+
+.queue-table tr:last-child td {
+    border-bottom: none;
+}
+
+.queue-table tr:hover {
+    background: #475569;
+}
+
+.queue-table tr:nth-child(even) {
+    background: #3f4a5c;
+}
+
+.queue-table tr:nth-child(even):hover {
+    background: #475569;
+}
+
+/* Status-specific styling for table rows */
+.queue-table tr[data-status="waiting"] td:nth-child(2) {
+    color: #10b981;
+    font-weight: 600;
+}
+
+.queue-table tr[data-status="completed"] td:nth-child(2) {
+    color: #3b82f6;
+    font-weight: 600;
+}
+
+.queue-table tr[data-status="skipped"] td:nth-child(2) {
+    color: #ef4444;
+    font-weight: 600;
+}
+
+/* Responsive design for queue table */
+@media (max-width: 768px) {
+    .queue-table-container {
+        padding: 0.75rem;
+        margin-top: 0.75rem;
+    }
+    
+    .queue-table th,
+    .queue-table td {
+        padding: 0.5rem;
+        font-size: 0.75rem;
+    }
+    
+    .queue-table-container h3 {
+        font-size: 1.125rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .queue-table-container {
+        padding: 0.5rem;
+        margin-top: 0.5rem;
+    }
+    
+    .queue-table th,
+    .queue-table td {
+        padding: 0.375rem;
+        font-size: 0.6875rem;
+    }
+    
+    .queue-table-container h3 {
+        font-size: 1rem;
+    }
+}

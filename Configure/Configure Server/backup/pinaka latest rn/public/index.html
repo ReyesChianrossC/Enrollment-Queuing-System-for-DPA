@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Player</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Main container for video and company frame */
+        .main-container {
+            width: 80%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #000000;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Video player section - takes up most of the space */
+        .video-section {
+            flex: 1;
+            position: relative;
+            background: #000000;
+            overflow: hidden;
+        }
+        
+        .video-section video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            margin: 0;
+            padding: 0;
+            border: none;
+            outline: none;
+        }
+        
+        /* Company frame section - fixed at bottom */
+        .company-frame-section {
+            height: 15vh;
+            background: linear-gradient(180deg, rgba(2,6,23,0.6) 0%, rgba(15,23,42,0.75) 60%, rgba(2,6,23,0.9) 100%);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.4);
+            border-top-left-radius: 0.75rem;
+            border-top-right-radius: 0.75rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 2rem;
+            min-height: 4rem;
+        }
+        
+        /* Company logo and link */
+        .company-logo {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding: clamp(0.5rem, 1.5vw, 1rem);
+        }
+        
+        .company-logo .logo-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 0;
+            background: linear-gradient(135deg, #87ceeb 0%, #5dade2 50%, #3498db 100%);
+            border-radius: 50%;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .company-logo .logo-link:hover {
+            transform: scale(1.05);
+        }
+        
+        .company-logo .delpa-logo {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            filter: brightness(0) saturate(100%) invert(8%) sepia(10%) saturate(7500%) hue-rotate(210deg) brightness(95%) contrast(96%);
+        }
+        
+        /* Company title container */
+        .company-title-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(0.15rem, 0.5vw, 0.35rem);
+            padding: clamp(0.5rem, 2vw, 1.5rem);
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 1rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.3);
+            min-width: clamp(8rem, 20vw, 15rem);
+            text-align: center;
+            height: 100%;
+            margin: auto 0;
+        }
+        
+        .company-title {
+            font-size: clamp(1rem, 2.4vw, 2rem);
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: 0.15em;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #87ceeb 0%, #5dade2 50%, #3498db 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            text-shadow: 0 0.25rem 0.5rem rgba(52, 152, 219, 0.25);
+        }
+        
+        .company-subtitle {
+            font-size: clamp(0.75rem, 1.4vw, 1.25rem);
+            font-weight: 400;
+            margin: 0;
+            letter-spacing: 0.05em;
+            color: #cbd5e1;
+            text-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.3);
+        }
+        
+        .company-academy-title {
+            font-size: clamp(0.9rem, 1.6vw, 1.15rem);
+            font-weight: 700;
+            color: #e2e8f0;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+            margin: 0;
+            padding: 0.35rem 0.9rem;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            border-radius: 9999px;
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 6px 20px rgba(30,58,138,0.35);
+        }
+        
+        /* Bingo Grid Styles for Queue Sender System */
+        .bingo-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: clamp(0.45rem, 1.5vw, 0.75rem);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            height: auto;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+            justify-content: flex-start;
+            gap: 0.75rem;
+        }
+        
+        .bingo-grid {
+            display: grid;
+            /* Variables */
+            --gap: 0.25rem;
+            --pad: 1rem;
+            gap: 0.225rem;
+            margin: 0;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 0.75rem;
+            border-radius: 6px;
+            backdrop-filter: blur(15px);
+            border: none;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            flex: 1;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+            /* Responsive grid that fills available space */
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(12, 1fr);
+            grid-auto-rows: 1fr;
+            justify-content: stretch;
+            align-content: stretch;
+        }
+        
+        /* Custom scrollbar styling */
+        .bingo-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .bingo-grid::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 4px;
+        }
+        
+        .bingo-grid::-webkit-scrollbar-thumb {
+            background: rgba(96, 165, 250, 0.6);
+            border-radius: 4px;
+        }
+        
+        .bingo-grid::-webkit-scrollbar-thumb:hover {
+            background: rgba(96, 165, 250, 0.8);
+        }
+        
+        .bingo-cell {
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid #475569;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.4rem, 2vw, 0.6rem);
+            font-weight: 600;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            padding: 0.125rem;
+            box-sizing: border-box;
+        }
+        
+        .bingo-cell:hover {
+            background: rgba(96, 165, 250, 0.15);
+            border-color: #60a5fa;
+            box-shadow: 0 4px 16px rgba(96, 165, 250, 0.3);
+            color: #f1f5f9;
+        }
+        
+        .bingo-cell.selected {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            border-color: #60a5fa;
+            box-shadow: 0 6px 20px rgba(96, 165, 250, 0.5);
+        }
+        
+        .bingo-cell.selected:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            box-shadow: 0 8px 24px rgba(96, 165, 250, 0.6);
+        }
+        
+        .bingo-cell.skipped {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border-color: #f59e0b;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+        }
+        
+        .bingo-cell.skipped:hover {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+        }
+        
+        .bingo-cell.hidden {
+            background: rgba(15, 23, 42, 0.6);
+            color: #64748b;
+            border-color: #334155;
+            opacity: 0.6;
+        }
+        
+        .bingo-cell.hidden:hover {
+            background: rgba(15, 23, 42, 0.8);
+            opacity: 0.8;
+        }
+        
+        .control-buttons {
+            display: none;
+        }
+        
+        .control-btn {
+            width: 100%;
+            height: 100%;
+            font-size: 0.625rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.25px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        
+        .skip-btn {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4);
+        }
+        
+        .skip-btn:hover {
+            background: linear-gradient(135deg, #b91c1c, #991b1b);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.6);
+        }
+        
+        .call-btn {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+        }
+        
+        .call-btn:hover {
+            background: linear-gradient(135deg, #047857, #065f46);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.6);
+        }
+        
+        .complete-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+        }
+        
+        .complete-btn:hover {
+            background: linear-gradient(135deg, #6d28d9, #5b21b6);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.6);
+        }
+        
+
+        
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                width: 90%;
+            }
+            
+            .company-frame-section {
+                height: 12vh;
+                padding: 0 1rem;
+            }
+            
+            .company-title {
+                font-size: clamp(0.8rem, 2vw, 1.5rem);
+            }
+            
+            .company-subtitle {
+                font-size: clamp(0.6rem, 1.2vw, 1rem);
+            }
+            
+            .company-academy-title {
+                font-size: clamp(0.7rem, 1.4vw, 1rem);
+                padding: 0.25rem 0.7rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-container {
+                width: 95%;
+            }
+            
+            .company-frame-section {
+                height: 10vh;
+                padding: 0 0.75rem;
+            }
+            
+            .company-title {
+                font-size: clamp(0.7rem, 1.8vw, 1.2rem);
+            }
+            
+            .company-subtitle {
+                font-size: clamp(0.5rem, 1vw, 0.8rem);
+            }
+            
+            .company-academy-title {
+                font-size: clamp(0.6rem, 1.2vw, 0.9rem);
+                padding: 0.2rem 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="corner-button corner-button-3" onclick="goFullscreen()" title="Fullscreen">
+        <img src="/utility/images/fullscreen logo.svg" alt="Fullscreen" class="button-icon">
+    </button>
+    
+    <!-- Main container with video and company frame -->
+    <div class="main-container">
+        <!-- Video section -->
+        <div class="video-section">
+            <video id="videoPlayer" controls>
+                <source src="/utility/videos/DelPa.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        
+        <!-- Company frame section -->
+        <div class="company-frame-section">
+            <div class="company-logo">
+                <a href="/home.html" class="logo-link">
+                    <img src="/utility/images/delpa logo.png" alt="Delpa Logo" class="delpa-logo">
+                </a>
+            </div>
+            
+            <div class="company-title-container">
+                <h1 class="company-title">DEL PILAR ACADEMY</h1>
+                <h2 class="company-subtitle">Enrollment System</h2>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right frame for queue system -->
+    <div class="video-container right-frame">
+        <!-- Upper part: Number display - horizontally fit to frame -->
+        <div class="number-display">
+            <div class="current-queue">
+                <span class="queue-label">Now Serving:</span>
+                <span class="queue-number" id="currentQueueNumber">--</span>
+            </div>
+            <div class="queue-stats">
+                <span class="waiting-count" id="waitingCount">0</span> waiting
+            </div>
+        </div>
+        
+        <!-- Bottom part: Queue Sender System - bingo grid with number buttons -->
+        <div class="bingo-container">
+            <div class="bingo-grid" id="bingoGrid">
+                <!-- Grid will be generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+    <script>
+        function goFullscreen() {
+            const docElm = document.documentElement;
+            const fullscreenButton = document.querySelector('.corner-button-3');
+            
+            // Check if already in fullscreen
+            if (document.fullscreenElement || 
+                document.webkitFullscreenElement || 
+                document.mozFullScreenElement || 
+                document.msFullscreenElement) {
+                // Exit fullscreen
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                fullscreenButton.title = "Fullscreen";
+            } else {
+                // Enter fullscreen
+                if (docElm.requestFullscreen) {
+                    docElm.requestFullscreen();
+                } else if (docElm.webkitRequestFullscreen) {
+                    docElm.webkitRequestFullscreen();
+                } else if (docElm.mozRequestFullScreen) {
+                    docElm.mozRequestFullScreen();
+                } else if (docElm.msRequestFullscreen) {
+                    docElm.msRequestFullscreen();
+                }
+                fullscreenButton.title = "Exit Fullscreen";
+            }
+        }
+
+        // Mouse movement detection with delay
+        let mouseTimeout;
+        const fullscreenButton = document.querySelector('.corner-button-3');
+
+        document.addEventListener('mousemove', function() {
+            // Show button
+            fullscreenButton.classList.add('show');
+            
+            // Clear existing timeout
+            clearTimeout(mouseTimeout);
+            
+            // Hide button after 1 second of no mouse movement
+            mouseTimeout = setTimeout(function() {
+                fullscreenButton.classList.remove('show');
+            }, 1000);
+        });
+
+        // Hide button initially
+        fullscreenButton.classList.remove('show');
+    </script>
+
+    <!-- Queue Management Script -->
+    <script>
+        // Bingo grid management
+        let selectedNumbers = new Set();
+        let completedNumbers = new Set();
+        let skippedNumbers = new Set();
+        
+        // Voice system for reading called numbers in real-time
+        let audioQueue = []; // Queue for playing audio files in sequence
+        let isPlayingAudio = false; // Track if audio is currently playing
+        let lastCalledNumber = null; // Track the last called number to avoid duplicates
+        let lastCalledSkipStatus = null; // Track the last called number's skip status
+        let audioCache = new Map(); // Cache for preloaded audio files
+        
+        // Function to preload audio files for better performance
+        async function preloadAudioFiles() {
+            console.log('🎵 Preloading audio files for real-time playback...');
+            const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            
+            for (const digit of digits) {
+                try {
+                    const audio = new Audio(`/utility/audio/${digit}.mp3`);
+                    audio.preload = 'auto';
+                    
+                    // Wait for audio to be loaded
+                    await new Promise((resolve, reject) => {
+                        audio.oncanplaythrough = resolve;
+                        audio.onerror = reject;
+                        // Set a timeout in case loading takes too long
+                        setTimeout(() => resolve(), 3000);
+                    });
+                    
+                    audioCache.set(digit, audio);
+                    console.log(`✅ Preloaded audio for digit: ${digit}`);
+                } catch (error) {
+                    console.warn(`⚠️ Failed to preload audio for digit ${digit}:`, error);
+                }
+            }
+            console.log('🎵 Audio preloading complete for real-time playback');
+        }
+        
+        // Function to play audio files in sequence
+        async function playNumberAudio(number) {
+            if (isPlayingAudio) {
+                console.log('Audio already playing, skipping...');
+                return;
+            }
+            
+            isPlayingAudio = true;
+            const numberString = number.toString();
+            const digits = numberString.split('');
+            
+            console.log(`🎵 Playing audio for called number: ${number} (digits: ${digits.join(', ')})`);
+            
+            try {
+                // Use cached audio files if available, otherwise create new ones
+                audioQueue = digits.map(digit => {
+                    let audio;
+                    if (audioCache.has(digit)) {
+                        // Use cached audio (clone it to allow multiple plays)
+                        audio = audioCache.get(digit).cloneNode();
+                    } else {
+                        // Fallback to creating new audio
+                        audio = new Audio(`/utility/audio/${digit}.mp3`);
+                        audio.preload = 'auto';
+                    }
+                    audio.volume = 0.8; // Set volume to 80%
+                    return audio;
+                });
+                
+                // Play digits in sequence
+                for (let i = 0; i < audioQueue.length; i++) {
+                    try {
+                        const audio = audioQueue[i];
+                        console.log(`🎵 Playing digit: ${digits[i]}`);
+                        
+                        // Wait for audio to finish before playing next
+                        await new Promise((resolve, reject) => {
+                            const timeout = setTimeout(() => {
+                                reject(new Error('Audio playback timeout'));
+                            }, 5000); // 5 second timeout
+                            
+                            audio.onended = () => {
+                                clearTimeout(timeout);
+                                resolve();
+                            };
+                            audio.onerror = (error) => {
+                                clearTimeout(timeout);
+                                reject(error);
+                            };
+                            
+                            audio.play().catch(reject);
+                        });
+                        
+                        // Small delay between digits for clarity
+                        if (i < audioQueue.length - 1) {
+                            await new Promise(resolve => setTimeout(resolve, 200));
+                        }
+                        
+                    } catch (error) {
+                        console.error(`Error playing audio for digit ${digits[i]}:`, error);
+                        // Continue with next digit instead of failing completely
+                    }
+                }
+                
+                console.log('🎵 Finished playing called number audio');
+                
+            } catch (error) {
+                console.error('Error in audio playback:', error);
+            } finally {
+                isPlayingAudio = false;
+                audioQueue = []; // Clear the queue
+            }
+        }
+        
+        // Function to monitor for newly called numbers and play audio
+        async function monitorCalledNumbers() {
+            try {
+                // Fetch called numbers from the database
+                const response = await fetch('/api/called/numbers');
+                const calledNumbers = await response.json();
+                
+                if (calledNumbers.length > 0) {
+                    // Sort by called_date to get the most recent
+                    const sortedCalledNumbers = calledNumbers.sort((a, b) => 
+                        new Date(b.called_date) - new Date(a.called_date)
+                    );
+                    
+                    const mostRecentCalled = sortedCalledNumbers[0];
+                    
+                    // Check if this is a new called number OR if the skip status has changed
+                    if (mostRecentCalled && 
+                        (mostRecentCalled.queue_number !== lastCalledNumber || 
+                         mostRecentCalled.is_skipped !== lastCalledSkipStatus)) {
+                        
+                        console.log(`🔊 Number status changed: ${mostRecentCalled.queue_number}`);
+                        console.log(`📊 Number details: is_skipped=${mostRecentCalled.is_skipped}, called_date=${mostRecentCalled.called_date}`);
+                        
+                        // Update tracking variables
+                        lastCalledNumber = mostRecentCalled.queue_number;
+                        lastCalledSkipStatus = mostRecentCalled.is_skipped;
+                        
+                        // Check if this number should play audio based on is_skipped column
+                        if (mostRecentCalled.is_skipped === 1) {
+                            console.log(`🔇 Audio BLOCKED for number ${mostRecentCalled.queue_number} (is_skipped = 1)`);
+                            console.log(`ℹ️ This number was skipped, so no audio will play`);
+                        } else {
+                            console.log(`🎵 Audio ALLOWED for number ${mostRecentCalled.queue_number} (is_skipped = 0)`);
+                            console.log(`ℹ️ This number was called normally, audio will play`);
+                            // Play audio for the newly called number
+                            await playNumberAudio(mostRecentCalled.queue_number);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error monitoring called numbers:', error);
+            }
+        }
+        
+        // Function to handle number selection (for compatibility)
+        function selectNumber(number) {
+            if (selectedNumbers.has(number)) {
+                // Deselect the number
+                selectedNumbers.delete(number);
+            } else {
+                // Select the number
+                selectedNumbers.add(number);
+            }
+            
+            updateCalledNumbersGrid();
+            console.log('Selected numbers:', Array.from(selectedNumbers));
+        }
+        
+        // Function to mark number as completed
+        function markNumberCompleted(number) {
+            selectedNumbers.delete(number);
+            // The database will be updated by the server when completeCurrent() is called
+            // We just need to refresh the grid to show the updated status
+            updateCalledNumbersGrid();
+        }
+        
+        // Function to mark number as skipped
+        function markNumberSkipped(number) {
+            selectedNumbers.delete(number);
+            // The database will be updated by the server when skipCurrent() is called
+            // We just need to refresh the grid to show the updated status
+            updateCalledNumbersGrid();
+        }
+        
+        // Function to update the called numbers grid from database
+        async function updateCalledNumbersGrid() {
+            const grid = document.getElementById('calledNumbersGrid');
+            if (!grid) return;
+            
+            try {
+                // Fetch queue numbers from database
+                const response = await fetch('/api/queue/numbers');
+                const queueNumbers = await response.json();
+                
+                // Clear existing grid
+                grid.innerHTML = '';
+                
+                if (queueNumbers.length === 0) {
+                    grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #94a3b8; padding: 1rem;">No queue numbers found</div>';
+                    return;
+                }
+                
+                // Group numbers by status and sort by creation date
+                const waitingNumbers = queueNumbers.filter(q => q.status === 'waiting')
+                    .sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
+                const completedNumbers = queueNumbers.filter(q => q.status === 'completed')
+                    .sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
+                const skippedNumbers = queueNumbers.filter(q => q.status === 'skipped')
+                    .sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
+                
+                // Add waiting numbers FIRST (maintaining order of who came first)
+                waitingNumbers.forEach(queueEntry => {
+                    const btn = document.createElement('button');
+                    // Check if this number is currently selected
+                    const isSelected = selectedNumbers.has(queueEntry.queue_number);
+                    btn.className = `called-number-btn ${isSelected ? 'selected' : ''}`;
+                    btn.textContent = queueEntry.queue_number;
+                    btn.title = `Waiting: ${queueEntry.entry_text || 'No text'}`;
+                    btn.onclick = () => handleNumberClick(queueEntry.queue_number, 'waiting');
+                    grid.appendChild(btn);
+                });
+                
+                // Add completed numbers
+                completedNumbers.forEach(queueEntry => {
+                    const btn = document.createElement('button');
+                    // Check if this number is currently selected
+                    const isSelected = selectedNumbers.has(queueEntry.queue_number);
+                    btn.className = `called-number-btn completed ${isSelected ? 'selected' : ''}`;
+                    btn.textContent = queueEntry.queue_number;
+                    btn.title = `Completed: ${queueEntry.entry_text || 'No text'}`;
+                    btn.onclick = () => handleNumberClick(queueEntry.queue_number, 'completed');
+                    grid.appendChild(btn);
+                });
+                
+                // Add skipped numbers
+                skippedNumbers.forEach(queueEntry => {
+                    const btn = document.createElement('button');
+                    // Check if this number is currently selected
+                    const isSelected = selectedNumbers.has(queueEntry.queue_number);
+                    btn.className = `called-number-btn skipped ${isSelected ? 'selected' : ''}`;
+                    btn.textContent = queueEntry.queue_number;
+                    btn.title = `Skipped: ${queueEntry.entry_text || 'No text'}`;
+                    btn.onclick = () => handleNumberClick(queueEntry.queue_number, 'skipped');
+                    grid.appendChild(btn);
+                });
+                
+            } catch (error) {
+                console.error('Error fetching queue numbers:', error);
+                grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #ef4444; padding: 1rem;">Error loading queue numbers</div>';
+            }
+        }
+        
+        // Function to handle number button clicks
+        function handleNumberClick(queueNumber, status) {
+            if (status === 'waiting' || status === 'skipped' || status === 'completed') {
+                // Toggle selection for waiting, skipped, and completed numbers
+                // This allows users to re-select previously processed numbers
+                if (selectedNumbers.has(queueNumber)) {
+                    selectedNumbers.delete(queueNumber);
+                } else {
+                    selectedNumbers.add(queueNumber);
+                }
+                updateCalledNumbersGrid();
+            }
+        }
+        
+        // Function to remove a number from selection
+        function removeNumber(number, type) {
+            if (type === 'selected') {
+                selectedNumbers.delete(number);
+                updateCalledNumbersGrid();
+            }
+        }
+        
+        // Queue management functions
+        async function loadQueueData() {
+            try {
+                console.log('=== LOAD QUEUE DATA DEBUG ===');
+                
+                // Load current queue number
+                const currentResponse = await fetch('/api/queue/current');
+                const currentData = await currentResponse.json();
+                console.log('Current queue response:', currentData);
+                
+                if (currentData) {
+                    document.getElementById('currentQueueNumber').textContent = currentData.queue_number;
+                    console.log('✓ Updated current queue number display');
+                } else {
+                    document.getElementById('currentQueueNumber').textContent = '--';
+                    console.log('✓ Set current queue number to --');
+                }
+
+                // Load queue statistics
+                const statsResponse = await fetch('/api/queue/stats');
+                const statsData = await statsResponse.json();
+                console.log('Queue stats response:', statsData);
+                
+                if (statsData) {
+                    document.getElementById('waitingCount').textContent = statsData.waiting || 0;
+                    console.log('✓ Updated waiting count display');
+                }
+
+                // Load queue table data
+                console.log('Loading queue table...');
+                await loadQueueTable();
+                console.log('✓ Queue table loaded');
+                
+                // Update visual state of bingo grid cells
+                console.log('Updating bingo grid visual state...');
+                await updateBingoGridVisualState();
+                console.log('✓ Bingo grid visual state updated');
+                
+                // Check if database was actually cleared (check all tables, not just queue)
+                // This prevents false triggers when queue is just empty after calling numbers
+                try {
+                    const [queueResponse, calledResponse, bingoResponse] = await Promise.all([
+                        fetch('/api/queue/numbers'),
+                        fetch('/api/called/numbers'),
+                        fetch('/api/bingo/state')
+                    ]);
+                    
+                    const queueNumbers = await queueResponse.json();
+                    const calledNumbers = await calledResponse.json();
+                    const bingoState = await bingoResponse.json();
+                    
+                    // Only trigger if ALL tables are empty AND we have local data
+                    if (queueNumbers.length === 0 && calledNumbers.length === 0 && bingoState.length === 0 && 
+                        (queueData.size > 0 || selectedNumbers.size > 0 || nextQueueNumber > 1)) {
+                        console.log('🔄 Database actually cleared detected during loadQueueData (all tables empty), refreshing UI...');
+                        // Set the trash button flag to bypass preservation logic
+                        trashButtonUsed = true;
+                        await refreshUIAfterDatabaseClear();
+                    }
+                } catch (error) {
+                    console.log('Database clearing check skipped due to error:', error.message);
+                }
+                
+                console.log('=== END LOAD QUEUE DATA DEBUG ===');
+            } catch (error) {
+                console.error('✗ Error loading queue data:', error);
+            }
+                }
+        
+        // Update visual state of bingo grid cells based on current database state
+        async function updateBingoGridVisualState() {
+            try {
+                // Check if trash button was used - if so, bypass preservation logic
+                if (trashButtonUsed) {
+                    console.log('🔄 Trash button detected, bypassing visual state preservation...');
+                    // Clear all visual states immediately
+                    document.querySelectorAll('.bingo-cell').forEach(cell => {
+                        cell.classList.remove('selected', 'skipped', 'hidden');
+                    });
+                    
+                    // Reset the flag after using it
+                    trashButtonUsed = false;
+                    console.log('✓ Visual states cleared due to trash button, flag reset');
+                    return;
+                }
+                
+                // Get current queue numbers from database
+                const response = await fetch('/api/queue/numbers');
+                const queueNumbers = await response.json();
+                
+                // Clear existing visual states
+                document.querySelectorAll('.bingo-cell').forEach(cell => {
+                    cell.classList.remove('selected', 'skipped', 'hidden');
+                });
+                
+                // Process each queue number and update visual state
+                queueNumbers.forEach(item => {
+                    queueData.set(item.queue_number, item);
+                    updateCellVisualState(item.queue_number, item.status);
+                });
+                
+                console.log('✓ Updated visual state for', queueNumbers.length, 'numbers');
+            } catch (error) {
+                console.error('Error updating bingo grid visual state:', error);
+            }
+        }
+        
+        async function loadQueueTable() {
+            try {
+                const response = await fetch('/api/queue');
+                const allEntries = await response.json();
+                
+                const tableBody = document.getElementById('queueTableBody');
+                
+                if (allEntries.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #9ca3af;">No queue entries found</td></tr>';
+                    return;
+                }
+                
+                // Sort entries: waiting first (by creation date), then completed/skipped (by creation date)
+                const sortedEntries = allEntries.sort((a, b) => {
+                    // First priority: status (waiting comes first)
+                    if (a.status === 'waiting' && b.status !== 'waiting') return -1;
+                    if (a.status !== 'waiting' && b.status === 'waiting') return 1;
+                    
+                    // Second priority: creation date (earlier comes first)
+                    return new Date(a.created_date) - new Date(b.created_date);
+                });
+                
+                const tableHTML = sortedEntries.map(entry => {
+                    const createdDate = new Date(entry.created_date).toLocaleString();
+                    const statusClass = entry.status === 'waiting' ? 'waiting-status' : 
+                                     entry.status === 'completed' ? 'completed-status' : 'skipped-status';
+                    
+                    return `
+                        <tr data-status="${entry.status}">
+                            <td>${entry.queue_number}</td>
+                            <td class="${statusClass}">${entry.status}</td>
+                            <td>${entry.entry_text || '-'}</td>
+                            <td>${createdDate}</td>
+                        </tr>
+                    `;
+                }).join('');
+                
+                tableBody.innerHTML = tableHTML;
+                
+            } catch (error) {
+                console.error('Error loading queue table:', error);
+                const tableBody = document.getElementById('queueTableBody');
+                tableBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #ef4444;">Error loading queue data</td></tr>';
+            }
+        }
+
+
+
+
+
+        async function addToQueue() {
+            try {
+                // Check if we've reached the maximum number
+                if (nextQueueNumber > 44) {
+                    alert('All numbers have been added to the queue!');
+                    return;
+                }
+                
+                console.log('=== ADD TO BINGO GRID DEBUG ===');
+                console.log('Adding to bingo grid, nextQueueNumber:', nextQueueNumber);
+                
+                // Add the next number to BOTH systems:
+                // 1. Bingo grid state (for visual display - independent)
+                // 2. Queue system (for sender.html to read)
+                
+                // First: Add to bingo grid state (lights up the cell)
+                const bingoResponse = await fetch('/api/bingo/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        queueNumber: nextQueueNumber,
+                        entryText: ''
+                    })
+                });
+                
+                if (!bingoResponse.ok) {
+                    throw new Error(`Failed to add to bingo grid: ${bingoResponse.status}`);
+                }
+                
+                // Second: Add to queue system (for sender.html)
+                const queueResponse = await fetch('/api/queue/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        queueNumber: nextQueueNumber
+                    })
+                });
+                
+                console.log('API Response status:', queueResponse.status);
+                console.log('API Response ok:', queueResponse.ok);
+                
+                if (!queueResponse.ok) {
+                    const errorText = await queueResponse.text();
+                    console.error('API Error response:', errorText);
+                    throw new Error(`Failed to add to queue: ${queueResponse.status} ${errorText}`);
+                }
+                
+                const result = await queueResponse.json();
+                console.log('API Response result:', result);
+                
+                // Update visual state (bingo grid cell lights up)
+                const cell = document.querySelector(`[data-number="${nextQueueNumber}"]`);
+                if (cell) {
+                    cell.classList.add('selected');
+                    console.log('✓ Added selected class to cell for number:', nextQueueNumber);
+                } else {
+                    console.log('✗ Cell not found for number:', nextQueueNumber);
+                }
+                
+                // Track the last added number for undo functionality
+                lastAddedNumber = nextQueueNumber;
+                console.log('✓ Set lastAddedNumber to:', lastAddedNumber);
+                
+                // Update next queue number
+                nextQueueNumber++;
+                console.log('✓ Incremented nextQueueNumber to:', nextQueueNumber);
+                updateButtonText();
+                
+                // Refresh the main queue data
+                console.log('Refreshing queue data...');
+                await loadQueueData();
+                console.log('✓ Queue data refreshed');
+                
+                console.log('=== END ADD TO BINGO GRID DEBUG ===');
+                
+            } catch (error) {
+                console.error('✗ Error adding to bingo grid:', error);
+                alert('Failed to add to bingo grid: ' + error.message);
+            }
+        }
+
+        async function completeCurrent() {
+            try {
+                // First, get the current queue number that's being completed
+                const currentResponse = await fetch('/api/queue/current');
+                const currentData = await currentResponse.json();
+                
+                if (!currentData || !currentData.queue_number) {
+                    console.error('No current queue number to complete');
+                    return;
+                }
+                
+                const queueNumberToComplete = currentData.queue_number;
+                console.log(`Completing queue number: ${queueNumberToComplete}`);
+                
+                // Step 1: Update queue status to 'completed'
+                const response = await fetch('/api/queue/complete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    console.error('Failed to complete current queue');
+                    return;
+                }
+                
+                const result = await response.json();
+                console.log('Completed current queue:', result);
+                
+                // Step 2: If this number exists in called_numbers, ensure it's not marked as skipped
+                // This allows audio to play if the number is called again in the future
+                try {
+                    const resetResponse = await fetch(`/api/called/reset-skip/${queueNumberToComplete}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    if (resetResponse.ok) {
+                        console.log(`✅ Reset skip flag for called number ${queueNumberToComplete} - audio will be allowed if called again`);
+                    } else {
+                        console.log(`Note: Could not reset skip flag for ${queueNumberToComplete} - number may not exist in called_numbers`);
+                    }
+                } catch (error) {
+                    // This is not critical, just log it
+                    console.log(`Note: Could not update called number status for ${queueNumberToComplete}:`, error.message);
+                }
+                
+                // Refresh the display
+                loadQueueData();
+                await loadQueueTable();
+                
+                // Mark selected numbers as completed
+                selectedNumbers.forEach(number => {
+                    markNumberCompleted(number);
+                });
+                
+                // Refresh the called numbers grid to show updated statuses
+                await updateCalledNumbersGrid();
+                
+                console.log(`✅ Successfully completed queue number ${queueNumberToComplete}`);
+                
+            } catch (error) {
+                console.error('Error completing current queue:', error);
+            }
+        }
+
+        async function skipCurrent() {
+            try {
+                // First, get the current queue number that's being skipped
+                const currentResponse = await fetch('/api/queue/current');
+                const currentData = await currentResponse.json();
+                
+                if (!currentData || !currentData.queue_number) {
+                    console.error('No current queue number to skip');
+                    return;
+                }
+                
+                const queueNumberToSkip = currentData.queue_number;
+                console.log(`Skipping queue number: ${queueNumberToSkip}`);
+                
+                // Step 1: Update queue status to 'skipped'
+                const queueResponse = await fetch('/api/queue/skip', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!queueResponse.ok) {
+                    console.error('Failed to skip current queue');
+                    return;
+                }
+                
+                const queueResult = await queueResponse.json();
+                console.log('Queue status updated to skipped:', queueResult);
+                
+                // Step 2: Mark the called number as skipped to prevent audio
+                const calledResponse = await fetch(`/api/called/skip/${queueNumberToSkip}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!calledResponse.ok) {
+                    console.error('Failed to mark called number as skipped');
+                } else {
+                    const calledResult = await calledResponse.json();
+                    console.log('Called number marked as skipped:', calledResult);
+                }
+                
+                // Refresh the display
+                loadQueueData();
+                await loadQueueTable();
+                
+                // Mark selected numbers as skipped
+                selectedNumbers.forEach(number => {
+                    markNumberSkipped(number);
+                });
+                
+                console.log(`✅ Successfully skipped queue number ${queueNumberToSkip} and blocked audio`);
+                
+            } catch (error) {
+                console.error('Error skipping current queue:', error);
+            }
+        }
+
+        // Test function to verify JavaScript is working
+        function testFunction() {
+            alert('JavaScript is working! Selected numbers: ' + Array.from(selectedNumbers).join(', '));
+        }
+
+        // Function to populate database with test data
+        async function populateTestData() {
+            try {
+                let result = '=== POPULATING TEST DATA ===\n\n';
+                
+                // Add 10 test queue numbers
+                for (let i = 1; i <= 10; i++) {
+                    try {
+                        const response = await fetch('/api/queue/add', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            result += `Added queue #${data.queueNumber}\n`;
+                        } else {
+                            result += `Failed to add queue #${i}\n`;
+                        }
+                    } catch (error) {
+                        result += `Error adding queue #${i}: ${error.message}\n`;
+                    }
+                }
+                
+                result += '\nTest data population complete!';
+                alert(result);
+                
+                // Refresh the display
+                await loadQueueData();
+                
+            } catch (error) {
+                alert(`POPULATE ERROR: ${error.message}`);
+            }
+        }
+
+        // Load queue data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing bingo grid system...');
+            loadQueueData();
+            
+            // Initialize the bingo grid system
+            initializeBingoGrid();
+
+            // Preload audio files for real-time playback
+            preloadAudioFiles();
+
+            // Start monitoring called numbers for real-time audio
+            setInterval(monitorCalledNumbers, 100); // Check every 100ms
+            
+            // Listen for database clearing events from other pages
+            setupDatabaseClearingListener();
+        });
+
+        // Global variables for queue management
+        let nextQueueNumber = 1;
+        let lastAddedNumber = null;
+        let queueData = new Map();
+        
+        // Global flag to track when trash button (clear all data) has been used
+        let trashButtonUsed = false;
+        
+        // Add to queue functionality
+        async function addToQueue() {
+            try {
+                // Check if we've reached the maximum number
+                if (nextQueueNumber > 44) {
+                    alert('All numbers have been added to the queue!');
+                    return;
+                }
+                
+                console.log('=== ADD TO BINGO GRID DEBUG ===');
+                console.log('Adding to bingo grid, nextQueueNumber:', nextQueueNumber);
+                
+                // Add the next number to BOTH systems:
+                // 1. Bingo grid state (for visual display - independent)
+                // 2. Queue system (for sender.html to read)
+                
+                // First: Add to bingo grid state (lights up the cell)
+                const bingoResponse = await fetch('/api/bingo/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        queueNumber: nextQueueNumber,
+                        entryText: ''
+                    })
+                });
+                
+                if (!bingoResponse.ok) {
+                    throw new Error(`Failed to add to bingo grid: ${bingoResponse.status}`);
+                }
+                
+                // Second: Add to queue system (for sender.html)
+                const queueResponse = await fetch('/api/queue/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        queueNumber: nextQueueNumber
+                    })
+                });
+                
+                console.log('API Response status:', queueResponse.status);
+                console.log('API Response ok:', queueResponse.ok);
+                
+                if (!queueResponse.ok) {
+                    const errorText = await queueResponse.text();
+                    console.error('API Error response:', errorText);
+                    throw new Error(`Failed to add to queue: ${queueResponse.status} ${errorText}`);
+                }
+                
+                const result = await queueResponse.json();
+                console.log('API Response result:', result);
+                
+                // Update visual state (bingo grid cell lights up)
+                const cell = document.querySelector(`[data-number="${nextQueueNumber}"]`);
+                if (cell) {
+                    cell.classList.add('selected');
+                    console.log('✓ Added selected class to cell for number:', nextQueueNumber);
+                } else {
+                    console.log('✗ Cell not found for number:', nextQueueNumber);
+                }
+                
+                // Track the last added number for undo functionality
+                lastAddedNumber = nextQueueNumber;
+                console.log('✓ Set lastAddedNumber to:', lastAddedNumber);
+                
+                // Update next queue number
+                nextQueueNumber++;
+                console.log('✓ Incremented nextQueueNumber to:', nextQueueNumber);
+                updateButtonText();
+                
+                // Refresh the main queue data
+                console.log('Refreshing queue data...');
+                await loadQueueData();
+                console.log('✓ Queue data refreshed');
+                
+                console.log('=== END ADD TO BINGO GRID DEBUG ===');
+                
+            } catch (error) {
+                console.error('✗ Error adding to bingo grid:', error);
+                alert('Failed to add to bingo grid: ' + error.message);
+            }
+        }
+        
+        // Undo functionality
+        async function undoLastAdd() {
+            console.log('Undo function called with lastAddedNumber:', lastAddedNumber);
+            
+            if (lastAddedNumber === null) {
+                alert('Nothing to undo!');
+                return;
+            }
+            
+            try {
+                console.log('Attempting to undo number:', lastAddedNumber);
+                
+                // Remove from BOTH systems:
+                // 1. Bingo grid state (turns off the cell)
+                // 2. Queue system (removes from queue)
+                
+                // First: Remove from bingo grid state
+                const bingoResponse = await fetch(`/api/bingo/remove/${lastAddedNumber}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!bingoResponse.ok) {
+                    console.error('Failed to remove from bingo grid:', bingoResponse.status);
+                } else {
+                    console.log('✓ Removed from bingo grid state');
+                }
+                
+                // Second: Remove from queue system
+                const queueResponse = await fetch(`/api/queue/delete/${lastAddedNumber}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!queueResponse.ok) {
+                    const errorText = await queueResponse.text();
+                    console.error('Delete response error:', errorText);
+                    throw new Error(`Failed to delete from queue: ${queueResponse.status} ${errorText}`);
+                }
+                
+                const result = await queueResponse.json();
+                console.log('✓ Delete response result:', result);
+                
+                // Remove the number from queue and selection
+                const cell = document.querySelector(`[data-number="${lastAddedNumber}"]`);
+                if (cell) {
+                    cell.classList.remove('selected');
+                    console.log('✓ Removed selected class from cell');
+                } else {
+                    console.log('✗ Cell not found for number:', lastAddedNumber);
+                }
+                
+                // Remove from local data
+                queueData.delete(lastAddedNumber);
+                console.log('✓ Removed from local queueData');
+                
+                // Get the correct next queue number from database
+                nextQueueNumber = await getNextQueueNumberFromDB();
+                console.log('✓ Next queue number set to:', nextQueueNumber);
+                
+                // Reset lastAddedNumber
+                lastAddedNumber = null;
+                console.log('✓ Reset lastAddedNumber to null');
+                
+                // Update button text
+                updateButtonText();
+                console.log('✓ Button text updated');
+                
+                // Refresh the main queue data
+                loadQueueData();
+                
+            } catch (error) {
+                console.error('Error in undo function:', error);
+                alert(`Failed to undo: ${error.message}`);
+            }
+        }
+        
+
+        
+        // Update button text to show next queue number
+        function updateButtonText() {
+            const addToQueueBtn = document.getElementById('addToQueueBtn');
+            if (addToQueueBtn) {
+                addToQueueBtn.textContent = `Add ${nextQueueNumber} to Queue`;
+            }
+        }
+        
+        // Get next available queue number from database
+        async function getNextQueueNumberFromDB() {
+            try {
+                // Use the same logic as calculateNextAvailableQueueNumber
+                // Get all queue numbers currently in use
+                const queueResponse = await fetch('/api/queue/numbers');
+                const queueNumbers = await queueResponse.json();
+                
+                // Get all called numbers
+                const calledResponse = await fetch('/api/called/numbers');
+                const calledNumbers = await calledResponse.json();
+                
+                // Get all bingo grid numbers (lit up)
+                const bingoResponse = await fetch('/api/bingo/state');
+                const bingoState = await bingoResponse.json();
+                
+                // Create a set of all used numbers
+                const usedNumbers = new Set();
+                
+                // Add queue numbers
+                queueNumbers.forEach(item => usedNumbers.add(item.queue_number));
+                
+                // Add called numbers
+                calledNumbers.forEach(item => usedNumbers.add(item.queue_number));
+                
+                // Add bingo grid numbers
+                bingoState.forEach(item => usedNumbers.add(item.queue_number));
+                
+                // Find the first available number starting from 1
+                let nextAvailable = 1;
+                while (usedNumbers.has(nextAvailable)) {
+                    nextAvailable++;
+                }
+                
+                // Ensure we don't exceed the maximum (44)
+                if (nextAvailable > 44) {
+                    nextAvailable = 44;
+                }
+                
+                console.log(`✓ getNextQueueNumberFromDB: next available is ${nextAvailable}`);
+                return nextAvailable;
+                
+            } catch (error) {
+                console.error('Failed to get next queue number from DB:', error);
+                return nextQueueNumber; // Fallback to local value
+            }
+        }
+        
+        // Update cell visual state based on status
+        function updateCellVisualState(number, status) {
+            const cell = document.querySelector(`[data-number="${number}"]`);
+            if (!cell) return;
+            
+            // Remove all status classes first
+            cell.classList.remove('selected', 'skipped', 'hidden');
+            
+            // Apply appropriate class based on status
+            switch (status) {
+                case 'waiting':
+                    cell.classList.add('selected');
+                    break;
+                case 'skipped':
+                    cell.classList.add('skipped');
+                    break;
+                case 'completed':
+                    cell.classList.add('hidden');
+                    break;
+            }
+        }
+        
+        // Initialize bingo grid system
+        function initializeBingoGrid() {
+            const bingoGrid = document.getElementById('bingoGrid');
+            
+            // Create bingo grid with numbers 1-44
+            function createBingoGrid() {
+                const rows = 11;
+                const cols = 4;
+                const totalNumbers = 44;
+                    
+                for (let row = 0; row < rows; row++) {
+                    for (let col = 0; col < cols; col++) {
+                        const number = row * cols + col + 1;
+                        if (number <= totalNumbers) {
+                            const cell = document.createElement('div');
+                            cell.className = 'bingo-cell';
+                            cell.textContent = number;
+                            cell.dataset.number = number;
+                            
+                            bingoGrid.appendChild(cell);
+                        }
+                    }
+                }
+                
+                // Add control buttons in row 12 of the grid
+                const addToQueueBtn = document.createElement('button');
+                addToQueueBtn.id = 'addToQueueBtn';
+                addToQueueBtn.className = 'control-btn call-btn';
+                addToQueueBtn.textContent = 'Add to Queue';
+                addToQueueBtn.style.gridColumn = '1 / span 2';
+                addToQueueBtn.style.gridRow = '12';
+                
+                const undoBtn = document.createElement('button');
+                undoBtn.id = 'undoBtn';
+                undoBtn.className = 'control-btn skip-btn';
+                undoBtn.textContent = 'Undo';
+                undoBtn.style.gridColumn = '3 / span 2';
+                undoBtn.style.gridRow = '12';
+                
+                bingoGrid.appendChild(addToQueueBtn);
+                bingoGrid.appendChild(undoBtn);
+                
+                // Attach event listeners to the new buttons
+                document.getElementById('addToQueueBtn').addEventListener('click', addToQueue);
+                document.getElementById('undoBtn').addEventListener('click', undoLastAdd);
+            }
+            
+            // Load existing bingo grid state from database (independent from queue)
+            async function loadBingoGridFromDatabase() {
+                try {
+                    // Load bingo grid state (which numbers are lit up)
+                    const bingoResponse = await fetch('/api/bingo/state');
+                    const bingoState = await bingoResponse.json();
+                    
+                    // Clear existing visual states
+                    document.querySelectorAll('.bingo-cell').forEach(cell => {
+                        cell.classList.remove('selected', 'skipped', 'hidden');
+                    });
+                    
+                    // Process each lit number and update visual state
+                    bingoState.forEach(item => {
+                        const cell = document.querySelector(`[data-number="${item.queue_number}"]`);
+                        if (cell) {
+                            cell.classList.add('selected');
+                            console.log(`✓ Lit up bingo cell #${item.queue_number}`);
+                        }
+                    });
+                    
+                    // Calculate the next available queue number properly
+                    await calculateNextAvailableQueueNumber();
+                    
+                    updateButtonText();
+                    console.log('Bingo grid state loaded from database:', bingoState);
+                    console.log('Next available queue number:', nextQueueNumber);
+                } catch (error) {
+                    console.error('Failed to load bingo grid state from database:', error);
+                }
+            }
+            
+            // Calculate the next available queue number by finding the first unused number
+            async function calculateNextAvailableQueueNumber() {
+                try {
+                    // Get all queue numbers currently in use
+                    const queueResponse = await fetch('/api/queue/numbers');
+                    const queueNumbers = await queueResponse.json();
+                    
+                    // Get all called numbers
+                    const calledResponse = await fetch('/api/called/numbers');
+                    const calledNumbers = await calledResponse.json();
+                    
+                    // Get all bingo grid numbers (lit up)
+                    const bingoResponse = await fetch('/api/bingo/state');
+                    const bingoState = await bingoResponse.json();
+                    
+                    // Create a set of all used numbers
+                    const usedNumbers = new Set();
+                    
+                    // Add queue numbers
+                    queueNumbers.forEach(item => usedNumbers.add(item.queue_number));
+                    
+                    // Add called numbers
+                    calledNumbers.forEach(item => usedNumbers.add(item.queue_number));
+                    
+                    // Add bingo grid numbers
+                    bingoState.forEach(item => usedNumbers.add(item.queue_number));
+                    
+                    // Find the first available number starting from 1
+                    let nextAvailable = 1;
+                    while (usedNumbers.has(nextAvailable)) {
+                        nextAvailable++;
+                    }
+                    
+                    // Ensure we don't exceed the maximum (44)
+                    if (nextAvailable > 44) {
+                        nextAvailable = 44;
+                    }
+                    
+                    nextQueueNumber = nextAvailable;
+                    console.log(`✓ Calculated next available queue number: ${nextQueueNumber}`);
+                    console.log(`✓ Used numbers: ${Array.from(usedNumbers).sort((a, b) => a - b)}`);
+                    
+                } catch (error) {
+                    console.error('Failed to calculate next available queue number:', error);
+                    // Fallback: use the old method
+                    try {
+                        const queueResponse = await fetch('/api/queue/numbers');
+                        const queueNumbers = await queueResponse.json();
+                    if (queueNumbers && queueNumbers.length > 0) {
+                        const maxNumber = Math.max(...queueNumbers.map(item => item.queue_number));
+                        nextQueueNumber = maxNumber + 1;
+                    } else {
+                            nextQueueNumber = 1;
+                        }
+                    } catch (fallbackError) {
+                        console.error('Fallback method also failed:', fallbackError);
+                        nextQueueNumber = 1;
+                    }
+                }
+            }
+            
+            // Initialize the grid and load queue data
+            createBingoGrid();
+            loadBingoGridFromDatabase();
+            
+            // Set up periodic sync with database (every 1 second for faster response)
+            setInterval(loadQueueData, 1000);
+            
+            // Also refresh when the page becomes visible (for better sync when switching tabs)
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    console.log('Page became visible, refreshing bingo grid...');
+                    loadQueueData();
+                }
+            });
+        }
+
+        // Function to listen for database clearing events from other pages
+        function setupDatabaseClearingListener() {
+            // More specific approach: check if ALL tables are empty (not just queue)
+            // This prevents false triggers when queue is just empty after calling numbers
+            setInterval(async () => {
+                try {
+                    // Check multiple tables to determine if database was actually cleared
+                    const [queueResponse, calledResponse, bingoResponse] = await Promise.all([
+                        fetch('/api/queue/numbers'),
+                        fetch('/api/called/numbers'),
+                        fetch('/api/bingo/state')
+                    ]);
+                    
+                    const queueNumbers = await queueResponse.json();
+                    const calledNumbers = await calledResponse.json();
+                    const bingoState = await bingoResponse.json();
+                    
+                    // Only trigger if ALL tables are empty AND we have local data
+                    // This indicates actual database clearing, not just normal empty queue
+                    if (queueNumbers.length === 0 && calledNumbers.length === 0 && bingoState.length === 0 && 
+                        (queueData.size > 0 || selectedNumbers.size > 0 || nextQueueNumber > 1)) {
+                        console.log('🔄 Database actually cleared detected (all tables empty), refreshing UI...');
+                        // Set the trash button flag to bypass preservation logic
+                        trashButtonUsed = true;
+                        await refreshUIAfterDatabaseClear();
+                    }
+                } catch (error) {
+                    // Silently handle errors to avoid spam
+                }
+            }, 500); // Check every 500ms for faster response
+            
+            // Also check more aggressively when page is visible
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    console.log('Page became visible, checking database state...');
+                    // Immediate check when page becomes visible
+                    setTimeout(async () => {
+                        try {
+                            // Check multiple tables to determine if database was actually cleared
+                            const [queueResponse, calledResponse, bingoResponse] = await Promise.all([
+                                fetch('/api/queue/numbers'),
+                                fetch('/api/called/numbers'),
+                                fetch('/api/bingo/state')
+                            ]);
+                            
+                            const queueNumbers = await queueResponse.json();
+                            const calledNumbers = await calledResponse.json();
+                            const bingoState = await bingoResponse.json();
+                            
+                            // Only trigger if ALL tables are empty AND we have local data
+                            if (queueNumbers.length === 0 && calledNumbers.length === 0 && bingoState.length === 0 && 
+                                (queueData.size > 0 || selectedNumbers.size > 0 || nextQueueNumber > 1)) {
+                                console.log('🔄 Database actually cleared detected (visibility change), refreshing UI...');
+                                // Set the trash button flag to bypass preservation logic
+                                trashButtonUsed = true;
+                                await refreshUIAfterDatabaseClear();
+                            }
+                        } catch (error) {
+                            // Silently handle errors
+                        }
+                    }, 100);
+                }
+            });
+        }
+        
+        // Function to refresh UI after database is cleared
+        async function refreshUIAfterDatabaseClear() {
+            try {
+                console.log('🔄 Refreshing UI after database clear...');
+                
+                // Clear all visual states
+                document.querySelectorAll('.bingo-cell').forEach(cell => {
+                    cell.classList.remove('selected', 'skipped', 'hidden');
+                });
+                
+                // Clear "Now Serving" display
+                const currentQueueNumber = document.getElementById('currentQueueNumber');
+                if (currentQueueNumber) {
+                    currentQueueNumber.textContent = '--';
+                }
+                
+                // Clear waiting count
+                const waitingCount = document.getElementById('waitingCount');
+                if (waitingCount) {
+                    waitingCount.textContent = '0';
+                }
+                
+                // Reset local variables
+                nextQueueNumber = 1;
+                lastAddedNumber = null;
+                queueData.clear();
+                selectedNumbers.clear();
+                completedNumbers.clear();
+                skippedNumbers.clear();
+                
+                // Update button text
+                updateButtonText();
+                
+                // Force refresh from database
+                await loadQueueData();
+                
+                console.log('✅ UI refreshed after database clear');
+                
+            } catch (error) {
+                console.error('Error refreshing UI after database clear:', error);
+            }
+        }
+
+        // Comprehensive reset function for all UI elements
+        async function resetAllUIElements() {
+            try {
+                console.log('🔄 Performing comprehensive UI reset...');
+                
+                // Clear all visual states from bingo grid cells
+                document.querySelectorAll('.bingo-cell').forEach(cell => {
+                    cell.classList.remove('selected', 'skipped', 'hidden');
+                });
+                console.log('✓ Cleared all bingo grid visual states');
+                
+                // Clear "Now Serving" display
+                const currentQueueNumber = document.getElementById('currentQueueNumber');
+                if (currentQueueNumber) {
+                    currentQueueNumber.textContent = '--';
+                    console.log('✓ Cleared "Now Serving" display');
+                }
+                
+                // Clear waiting count
+                const waitingCount = document.getElementById('waitingCount');
+                if (waitingCount) {
+                    waitingCount.textContent = '0';
+                    console.log('✓ Cleared waiting count');
+                }
+                
+                // Reset all local variables and data structures
+                nextQueueNumber = 1;
+                lastAddedNumber = null;
+                queueData.clear();
+                selectedNumbers.clear();
+                completedNumbers.clear();
+                skippedNumbers.clear();
+                console.log('✓ Reset all local variables and data structures');
+                
+                // Update button text
+                updateButtonText();
+                console.log('✓ Updated button text');
+                
+                // Refresh queue data from database
+                await loadQueueData();
+                console.log('✓ Refreshed queue data from database');
+                
+                // Force a second refresh to ensure consistency
+                setTimeout(async () => {
+                    await loadQueueData();
+                }, 100);
+                
+                console.log('✅ Comprehensive UI reset completed successfully');
+                
+            } catch (error) {
+                console.error('Error during comprehensive UI reset:', error);
+            }
+        }
+
+        // Manual refresh function for testing (can be called from console)
+        window.refreshBingoGrid = async function() {
+            console.log('🔄 Manual bingo grid refresh requested...');
+            await refreshUIAfterDatabaseClear();
+        };
+
+        // Manual comprehensive reset function for testing (can be called from console)
+        window.resetAllUI = async function() {
+            console.log('🔄 Manual comprehensive UI reset requested...');
+            await refreshUIAfterDatabaseClear();
+        };
+
+        // Manual function to clear specific UI elements for testing
+        window.clearUIElements = function() {
+            console.log('🔄 Manual UI element clearing requested...');
+            
+            // Clear all visual states from bingo grid cells
+            document.querySelectorAll('.bingo-cell').forEach(cell => {
+                cell.classList.remove('selected', 'skipped', 'hidden');
+            });
+            console.log('✓ Cleared all bingo grid visual states');
+            
+            // Clear "Now Serving" display
+            const currentQueueNumber = document.getElementById('currentQueueNumber');
+            if (currentQueueNumber) {
+                currentQueueNumber.textContent = '--';
+                console.log('✓ Cleared "Now Serving" display');
+            }
+            
+            // Clear waiting count
+            const waitingCount = document.getElementById('waitingCount');
+            if (waitingCount) {
+                waitingCount.textContent = '0';
+                console.log('✓ Cleared waiting count');
+            }
+            
+            console.log('✅ Manual UI element clearing completed');
+        };
+
+        // Function to unselect all number buttons and clear selections
+        function unselectAllNumberButtons() {
+            console.log('🔄 Unselecting all number buttons...');
+            
+            // Clear all visual states from bingo grid cells
+            document.querySelectorAll('.bingo-cell').forEach(cell => {
+                cell.classList.remove('selected', 'skipped', 'hidden');
+            });
+            console.log('✓ Cleared all bingo grid visual states');
+            
+            // Clear local selections
+            selectedNumbers.clear();
+            completedNumbers.clear();
+            skippedNumbers.clear();
+            console.log('✓ Cleared all local selections');
+            
+            // Update button text
+            updateButtonText();
+            console.log('✓ Updated button text');
+            
+            console.log('✅ All number buttons unselected successfully');
+        }
+
+        // Make unselectAllNumberButtons available globally for testing
+        window.unselectAllNumberButtons = unselectAllNumberButtons;
+
+        // Function to clear "Now Serving" display and waiting count
+        function clearNowServingDisplay() {
+            console.log('🔄 Clearing "Now Serving" display...');
+            
+            // Clear "Now Serving" display
+            const currentQueueNumber = document.getElementById('currentQueueNumber');
+            if (currentQueueNumber) {
+                currentQueueNumber.textContent = '--';
+                console.log('✓ Cleared "Now Serving" display');
+            }
+            
+            // Clear waiting count
+            const waitingCount = document.getElementById('waitingCount');
+            if (waitingCount) {
+                waitingCount.textContent = '0';
+                console.log('✓ Cleared waiting count');
+            }
+            
+            console.log('✅ "Now Serving" display cleared successfully');
+        }
+
+        // Make clearNowServingDisplay available globally for testing
+        window.clearNowServingDisplay = clearNowServingDisplay;
+
+        // Manual function to simulate trash button usage for testing
+        window.simulateTrashButton = function() {
+            console.log('🔄 Simulating trash button usage...');
+            trashButtonUsed = true;
+            console.log('✓ trashButtonUsed flag set to true');
+            console.log('ℹ️ Next call to updateBingoGridVisualState will bypass preservation logic');
+        };
+
+        // Function to check current trash button flag status
+        window.checkTrashButtonFlag = function() {
+            console.log('📊 Trash button flag status:', trashButtonUsed);
+            return trashButtonUsed;
+        };
+
+        // Manual function to reset audio tracking variables for testing
+        window.resetAudioTracking = function() {
+            console.log('🔄 Resetting audio tracking variables...');
+            lastCalledNumber = null;
+            lastCalledSkipStatus = null;
+            console.log('✅ Audio tracking variables reset');
+            console.log(`   - lastCalledNumber: ${lastCalledNumber}`);
+            console.log(`   - lastCalledSkipStatus: ${lastCalledSkipStatus}`);
+        };
+
+        // Manual function to check current audio tracking status
+        window.checkAudioTracking = function() {
+            console.log('📊 Current audio tracking status:');
+            console.log(`   - lastCalledNumber: ${lastCalledNumber}`);
+            console.log(`   - lastCalledSkipStatus: ${lastCalledSkipStatus}`);
+            return { lastCalledNumber, lastCalledSkipStatus };
+        };
+
+        // Manual function to test skip button behavior
+        window.testSkipButtonBehavior = async function() {
+            console.log('🧪 Testing skip button behavior...');
+            try {
+                // Get current called numbers
+                const calledResponse = await fetch('/api/called/numbers');
+                const calledNumbers = await calledResponse.json();
+                
+                // Get current queue numbers
+                const queueResponse = await fetch('/api/queue/numbers');
+                const queueNumbers = await queueResponse.json();
+                
+                console.log('📊 Current called_numbers:');
+                calledNumbers.forEach(entry => {
+                    const status = entry.is_skipped === 1 ? 'SKIPPED' : 'CALLED';
+                    console.log(`   - Number ${entry.queue_number}: ${status} (called at ${new Date(entry.called_date).toLocaleTimeString()})`);
+                });
+                
+                console.log('📊 Current queue_numbers:');
+                queueNumbers.forEach(entry => {
+                    const skipHistory = entry.skipped_date ? 'RESTORED FROM SKIP' : 'ORIGINAL';
+                    console.log(`   - Number ${entry.queue_number}: ${entry.status} (${skipHistory})`);
+                });
+                
+                // Check for any inconsistencies
+                const calledNumbersSet = new Set(calledNumbers.map(c => c.queue_number));
+                const queueNumbersSet = new Set(queueNumbers.map(q => q.queue_number));
+                
+                console.log('📊 Analysis:');
+                console.log(`   - Total called numbers: ${calledNumbers.length}`);
+                console.log(`   - Total queue numbers: ${queueNumbers.length}`);
+                console.log(`   - Numbers in both tables: ${[...calledNumbersSet].filter(n => queueNumbersSet.has(n)).length}`);
+                
+            } catch (error) {
+                console.error('Error testing skip button behavior:', error);
+            }
+        };
+
+        // Manual function to test audio logic for a specific number
+        window.testAudioLogic = async function(queueNumber) {
+            console.log(`🧪 Testing audio logic for number: ${queueNumber}`);
+            
+            try {
+                // Get called numbers to check is_skipped column
+                const response = await fetch('/api/called/numbers');
+                const calledNumbers = await response.json();
+                
+                const calledEntry = calledNumbers.find(c => c.queue_number === queueNumber);
+                
+                if (calledEntry) {
+                    const isSkipped = calledEntry.is_skipped === 1;
+                    const shouldPlay = !isSkipped;
+                    
+                    console.log(`📊 Number ${queueNumber} in called_numbers: is_skipped = ${isSkipped}`);
+                    console.log(`📊 Result: Audio should ${shouldPlay ? 'PLAY' : 'NOT PLAY'} for number ${queueNumber}`);
+                    return shouldPlay;
+                } else {
+                    console.log(`📊 Number ${queueNumber} not found in called_numbers table`);
+                    console.log(`📊 Result: Audio will NOT PLAY (number not called)`);
+                    return false;
+                }
+            } catch (error) {
+                console.error('Error testing audio logic:', error);
+                return false;
+            }
+        };
+
+        // Manual function to test audio logic for all current called numbers
+        window.testAllAudioLogic = async function() {
+            console.log('🧪 Testing audio logic for all current called numbers...');
+            try {
+                const response = await fetch('/api/called/numbers');
+                const calledNumbers = await response.json();
+                
+                if (calledNumbers.length === 0) {
+                    console.log('📊 No called numbers found to test');
+                    return;
+                }
+                
+                console.log(`📊 Testing ${calledNumbers.length} called numbers:`);
+                
+                for (const entry of calledNumbers) {
+                    const isSkipped = entry.is_skipped === 1;
+                    const shouldPlay = !isSkipped;
+                    const calledDate = new Date(entry.called_date).toLocaleTimeString();
+                    
+                    console.log(`   Number ${entry.queue_number}: Called at ${calledDate}, is_skipped=${isSkipped}, Audio=${shouldPlay ? 'PLAY' : 'BLOCK'}`);
+                }
+                
+            } catch (error) {
+                console.error('Error testing all audio logic:', error);
+            }
+        };
+
+        // Remove all selected numbers functionality
+        async function completeSelectedNumbers() {
+            if (selectedNumbers.size === 0) {
+                alert('Please select numbers to remove!');
+                return;
+            }
+            
+            const selectedArray = Array.from(selectedNumbers).sort((a, b) => a - b);
+            console.log('Removing completed numbers from database:', selectedArray);
+            
+            try {
+                // Remove each selected number from the database
+                for (const number of selectedArray) {
+                    const response = await fetch(`/api/queue/delete/${number}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    if (!response.ok) {
+                        console.error(`Failed to remove number ${number} from database`);
+                    }
+                }
+                
+                // Clear selection and refresh the display
+                selectedNumbers.clear();
+                await loadQueueData();
+                await updateCalledNumbersGrid();
+                
+                alert(`Successfully removed numbers from database: ${selectedArray.join(', ')}`);
+            } catch (error) {
+                console.error('Error removing numbers from database:', error);
+                alert('Error removing numbers from database. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sender - Del Pilar Academy</title>
+    <link rel="stylesheet" href="sender.css">
+    <style>
+        /* Global Styles */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            box-sizing: border-box;
+        }
+        
+        /* Main Container Styles */
+        .bingo-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: clamp(0.25rem, 1vw, 0.5rem) clamp(0.25rem, 1vw, 0.5rem) clamp(0.5rem, 2vw, 1rem) clamp(0.25rem, 1vw, 0.5rem);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+        
+        .bingo-title {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            margin-bottom: 1rem;
+            word-wrap: break-word;
+            max-width: 100%;
+        }
+        
+        /* Called Numbers Grid Styles for Queue Management */
+        .called-numbers-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: clamp(0.25rem, 1vw, 0.5rem) clamp(0.25rem, 1vw, 0.5rem) clamp(0.5rem, 2vw, 1rem) clamp(0.25rem, 1vw, 0.5rem);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+        }
+        
+        .called-numbers-container h2 {
+            color: #60a5fa;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .called-numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 60px));
+            gap: clamp(4px, 1vw, 8px);
+            margin: 0 auto clamp(0.5rem, 2vw, 1rem) auto;
+            background: rgba(15, 23, 42, 0.8);
+            padding: clamp(0.5rem, 2vw, 1rem);
+            border-radius: clamp(8px, 2vw, 12px);
+            backdrop-filter: blur(15px);
+            border: clamp(1px, 0.5vw, 2px) solid rgba(96, 165, 250, 0.3);
+            width: 100%;
+            max-width: 600px;
+            overflow: hidden;
+            box-shadow: 0 clamp(4px, 1.5vw, 8px) clamp(16px, 4vw, 32px) rgba(0, 0, 0, 0.4);
+            min-height: auto;
+            box-sizing: border-box;
+        }
+        
+        .called-number-btn {
+            width: 60px;
+            height: 60px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 2px solid #475569;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(10px, 1.2vw, 14px);
+            font-weight: 600;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+        
+        .called-number-btn:hover {
+            background: rgba(96, 165, 250, 0.15);
+            border-color: #60a5fa;
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(96, 165, 250, 0.3);
+            color: #f1f5f9;
+        }
+        
+        .called-number-btn.selected {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            border-color: #60a5fa;
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(96, 165, 250, 0.5);
+        }
+        
+        .called-number-btn.selected:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            transform: scale(1.15);
+            box-shadow: 0 8px 24px rgba(96, 165, 250, 0.6);
+        }
+        
+        .called-number-btn.completed {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            border-color: #059669;
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.4);
+        }
+        
+        .called-number-btn.completed:hover {
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.5);
+        }
+        
+        .called-number-btn.skipped {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            border-color: #dc2626;
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
+        }
+        
+        .called-number-btn.skipped:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+        }
+        
+        .called-number-btn.restored {
+            background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
+            color: white !important;
+            border-color: #ea580c !important;
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(234, 88, 12, 0.4) !important;
+        }
+        
+        .called-number-btn.restored:hover {
+            background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%) !important;
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(234, 88, 12, 0.5) !important;
+        }
+        
+        .called-number-btn.restored.selected {
+            background: linear-gradient(135deg, #ea580c 0%, #f97316 100%) !important;
+            color: white !important;
+            border-color: #f97316 !important;
+            transform: scale(1.15);
+            box-shadow: 0 8px 24px rgba(234, 88, 12, 0.7) !important;
+            animation: priorityPulse 2s infinite;
+        }
+        
+        .called-number-btn.restored.selected:hover {
+            background: linear-gradient(135deg, #f97316 0%, #fb923c 100%) !important;
+            transform: scale(1.2);
+            box-shadow: 0 10px 28px rgba(234, 88, 12, 0.8) !important;
+        }
+        
+        @keyframes priorityPulse {
+            0%, 100% { 
+                box-shadow: 0 8px 24px rgba(234, 88, 12, 0.7);
+            }
+            50% { 
+                box-shadow: 0 8px 24px rgba(234, 88, 12, 0.9), 0 0 20px rgba(234, 88, 12, 0.5);
+            }
+        }
+        
+        /* Now Serving Section Styles */
+        .now-serving-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 1.25rem;
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(96, 165, 250, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            z-index: 1000;
+            min-width: 140px;
+            max-width: 170px;
+        }
+        
+        .now-serving-container .current-queue {
+            margin-bottom: 0.75rem;
+        }
+        
+        .now-serving-container .queue-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 0.375rem;
+        }
+        
+        .now-serving-container .queue-number {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #fbbf24;
+            text-shadow: 0 0 0.5rem rgba(251, 191, 36, 0.3);
+            display: block;
+        }
+        
+        .now-serving-container .queue-stats {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        
+        .now-serving-container .waiting-count {
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        .priority-indicator {
+            margin-top: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+            border-radius: 6px;
+            border: 1px solid rgba(234, 88, 12, 0.3);
+            box-shadow: 0 2px 8px rgba(234, 88, 12, 0.4);
+            animation: priorityPulse 2s infinite;
+        }
+        
+        .priority-text {
+            font-size: 0.625rem;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .called-number-btn.called {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            border-color: #dc2626;
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
+        }
+        
+        .called-number-btn.called:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+        }
+        
+        .control-buttons {
+            display: flex;
+            flex-direction: row;
+            gap: 0.5rem;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .control-btn {
+            padding: clamp(0.5rem, 2vw, 1rem) clamp(1rem, 4vw, 2rem);
+            font-size: clamp(0.75rem, 2.5vw, 1rem);
+            font-weight: 600;
+            border: none;
+            border-radius: clamp(4px, 1vw, 6px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: clamp(80px, 20vw, 120px);
+            min-height: clamp(40px, 10vw, 60px);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 clamp(1px, 0.5vw, 2px) clamp(4px, 1.5vw, 8px) rgba(0, 0, 0, 0.3);
+        }
+        
+        .skip-btn {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4);
+        }
+        
+        .skip-btn:hover {
+            background: linear-gradient(135deg, #b91c1c, #991b1b);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.6);
+        }
+        
+        .skip-btn:disabled {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 2px 8px rgba(107, 114, 128, 0.4);
+        }
+        
+        .skip-btn:disabled:hover {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            transform: none;
+            box-shadow: 0 2px 8px rgba(107, 114, 128, 0.4);
+        }
+        
+        .call-btn {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+        }
+        
+        .call-btn:hover {
+            background: linear-gradient(135deg, #047857, #065f46);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.6);
+        }
+        
+        .complete-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+        }
+        
+        .complete-btn:hover {
+            background: linear-gradient(135deg, #6d28d9, #5b21b6);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.6);
+        }
+        
+        .control-btn:active {
+            transform: translateY(0);
+        }
+        
+        @media (max-width: 768px) {
+            .called-numbers-grid {
+                grid-template-columns: repeat(auto-fit, minmax(50px, 50px));
+                gap: clamp(4px, 1vw, 6px);
+                padding: clamp(0.5rem, 1.5vw, 0.75rem);
+                width: 100%;
+                max-width: 500px;
+            }
+            
+            .called-number-btn {
+                font-size: clamp(8px, 2vw, 12px);
+                width: 50px;
+                height: 50px;
+            }
+            
+            .called-number-btn.restored {
+                font-size: clamp(8px, 2vw, 12px);
+                width: 50px;
+                height: 50px;
+            }
+            
+            .now-serving-container {
+                top: 15px;
+                right: 15px;
+                padding: 1rem;
+                min-width: 120px;
+                max-width: 150px;
+            }
+            
+            .now-serving-container .queue-number {
+                font-size: 1.5rem;
+            }
+            
+            .control-buttons {
+                gap: 0.25rem;
+            }
+            
+            .control-btn {
+                padding: 0.75rem 1.5rem;
+                font-size: 0.875rem;
+                min-width: 100px;
+                min-height: 50px;
+            }
+            
+            .called-numbers-container h2 {
+                font-size: 1.375rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .called-numbers-grid {
+                grid-template-columns: repeat(auto-fit, minmax(40px, 40px));
+                gap: clamp(2px, 0.8vw, 4px);
+                padding: clamp(0.25rem, 1vw, 0.5rem);
+                width: 100%;
+                max-width: 400px;
+            }
+            
+            .called-number-btn {
+                font-size: clamp(6px, 2.5vw, 10px);
+                width: 40px;
+                height: 40px;
+            }
+            
+            .now-serving-container {
+                top: 10px;
+                right: 10px;
+                padding: 0.75rem;
+                min-width: 100px;
+                max-width: 130px;
+            }
+            
+            .now-serving-container .queue-number {
+                font-size: 1.25rem;
+            }
+            
+            .now-serving-container .queue-label {
+                font-size: 0.75rem;
+            }
+            
+            .now-serving-container .queue-stats {
+                font-size: 0.625rem;
+            }
+            
+            .control-buttons {
+                gap: 0.25rem;
+            }
+            
+            .control-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.75rem;
+                min-width: 80px;
+                min-height: 40px;
+            }
+            
+            .called-numbers-container h2 {
+                font-size: 1.25rem;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .called-numbers-grid {
+                grid-template-columns: repeat(auto-fit, minmax(35px, 35px));
+                gap: 3px;
+                padding: 0.375rem;
+                width: 100%;
+                max-width: 350px;
+            }
+            
+            .called-number-btn {
+                font-size: clamp(6px, 2vw, 9px);
+                width: 35px;
+                height: 35px;
+            }
+            
+            .now-serving-container {
+                top: 8px;
+                right: 8px;
+                padding: 0.5rem;
+                min-width: 90px;
+                max-width: 110px;
+            }
+            
+            .now-serving-container .queue-number {
+                font-size: 1rem;
+            }
+            
+            .now-serving-container .queue-label {
+                font-size: 0.625rem;
+            }
+            
+            .now-serving-container .queue-stats {
+                font-size: 0.5rem;
+            }
+            
+            .control-buttons {
+                gap: 0.125rem;
+            }
+            
+            .control-btn {
+                padding: 0.375rem 0.75rem;
+                font-size: 0.625rem;
+                min-width: 70px;
+                min-height: 35px;
+            }
+            
+            .called-numbers-container h2 {
+                font-size: 1.125rem;
+            }
+        }
+        
+        @media (max-width: 320px) {
+            .called-numbers-grid {
+                grid-template-columns: repeat(auto-fit, minmax(30px, 30px));
+                gap: 2px;
+                padding: 0.25rem;
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .called-number-btn {
+                font-size: clamp(5px, 1.8vw, 8px);
+                width: 30px;
+                height: 30px;
+            }
+            
+            .now-serving-container {
+                top: 5px;
+                right: 5px;
+                padding: 0.375rem;
+                min-width: 80px;
+                max-width: 100px;
+            }
+            
+            .now-serving-container .queue-number {
+                font-size: 0.875rem;
+            }
+            
+            .now-serving-container .queue-label {
+                font-size: 0.5rem;
+            }
+            
+            .now-serving-container .queue-stats {
+                font-size: 0.375rem;
+            }
+            
+            .control-buttons {
+                gap: 0.125rem;
+            }
+            
+            .control-btn {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.5rem;
+                min-width: 60px;
+                min-height: 30px;
+            }
+            
+            .called-numbers-container h2 {
+                font-size: 1rem;
+            }
+        }
+        
+        /* Notification styles */
+        .notification {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100%);
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 8px 32px rgba(5, 150, 105, 0.4);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1001;
+            max-width: 300px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(5, 150, 105, 0.3);
+            border-top: none;
+        }
+        
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive notification adjustments */
+        @media (max-width: 768px) {
+            .notification {
+                top: 0;
+                left: 50%;
+                right: auto;
+                max-width: 90%;
+                transform: translateX(-50%) translateY(-100%);
+                padding: 0.75rem 1.25rem;
+                font-size: 0.875rem;
+            }
+            
+            .notification.show {
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .notification {
+                max-width: 95%;
+                padding: 0.5rem 1rem;
+                font-size: 0.75rem;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .notification {
+                max-width: 98%;
+                padding: 0.375rem 0.75rem;
+                font-size: 0.625rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="corner-button corner-button-3" onclick="goFullscreen()" title="Fullscreen">
+        <img src="/utility/images/fullscreen logo.svg" alt="Fullscreen" class="button-icon">
+    </button>
+    
+    <button class="corner-button corner-button-4" onclick="clearAllData()" title="Clear All Data">
+        <img src="/utility/images/trash can.svg" alt="Clear All" class="button-icon">
+    </button>
+    
+    <a href="/home.html" class="logo-link">
+        <img src="/utility/images/delpa logo.png" alt="Delpa Logo" class="delpa-logo">
+    </a>
+    
+    <div class="bingo-container">
+        <h1 class="bingo-title">Queue Management</h1>
+        
+        <!-- Now Serving Section -->
+        <div class="now-serving-container">
+            <div class="current-queue">
+                <span class="queue-label">Now Serving:</span>
+                <span class="queue-number" id="currentQueueNumber">--</span>
+                <div id="priorityIndicator" class="priority-indicator" style="display: none;">
+                    <span class="priority-text">PRIORITY</span>
+                </div>
+            </div>
+            <div class="queue-stats">
+                <span class="waiting-count" id="waitingCount">0</span> waiting
+            </div>
+        </div>
+        
+        <div class="called-numbers-container">
+            <h2>Queue Numbers</h2>
+            <div class="called-numbers-grid" id="calledNumbersGrid">
+                <!-- All queue numbers (waiting and skipped) will be populated here as buttons -->
+            </div>
+            
+            <!-- Control buttons -->
+            <div class="control-buttons">
+                <button id="autoRestoreBtn" class="control-btn complete-btn">Skip</button>
+                <button id="callBtn" class="control-btn call-btn">Call</button>
+            </div>
+        </div>
+        
+        <!-- Separate Skipped Numbers Queue Section -->
+        <div class="called-numbers-container" style="margin-top: 2rem;">
+            <h2 style="color: #dc2626;">Skipped Numbers Queue (0)</h2>
+            <div class="called-numbers-grid" id="skippedNumbersGrid">
+                <!-- Skipped numbers will be populated here as buttons -->
+            </div>
+            
+            <!-- Call Skipped Button -->
+            <div class="control-buttons" style="margin-top: 1rem;">
+                <button id="callSkippedBtn" class="control-btn call-btn" style="background: linear-gradient(135deg, #dc2626, #b91c1c); border: 2px solid #dc2626;">
+                    Call Skipped
+                </button>
+            </div>
+        </div>
+        
+        <!-- Notification container -->
+        <div id="notification" class="notification">
+            <div class="notification-content">
+                <span id="notificationText"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const calledNumbersGrid = document.getElementById('calledNumbersGrid');
+            const skippedNumbersGrid = document.getElementById('skippedNumbersGrid');
+            const autoRestoreBtn = document.getElementById('autoRestoreBtn');
+            const callBtn = document.getElementById('callBtn');
+            
+            // Queue management
+            let lastCalledNumber = null; // Track the last called number
+            let skipButtonUsed = false; // Track if skip button has been used for current call
+            let selectedPriorityNumber = null; // Track the selected priority number (orange/restored)
+            
+            // Function to update the Now Serving section
+            function updateNowServing(queueNumbers, calledNumbers) {
+                const currentQueueNumber = document.getElementById('currentQueueNumber');
+                const waitingCount = document.getElementById('waitingCount');
+                const priorityIndicator = document.getElementById('priorityIndicator');
+                
+                if (currentQueueNumber && waitingCount) {
+                    // Get the current serving number (priority first, then oldest waiting number - FIFO)
+                    let waitingNumbersList = queueNumbers.filter(q => q.status === 'waiting');
+                    
+                    if (waitingNumbersList.length > 0) {
+                        // If there's a selected priority number, serve it first
+                        if (selectedPriorityNumber) {
+                            const priorityNumber = waitingNumbersList.find(q => q.queue_number === selectedPriorityNumber);
+                            if (priorityNumber) {
+                                currentQueueNumber.textContent = priorityNumber.queue_number;
+                                priorityIndicator.style.display = 'block';
+                                console.log(`✓ Now Serving PRIORITY number: ${priorityNumber.queue_number}`);
+                                console.log(`✓ Waiting numbers found: ${waitingNumbersList.map(n => n.queue_number)}`);
+                                console.log(`✓ Priority selected: ${selectedPriorityNumber}`);
+                            } else {
+                                // Priority number no longer exists, clear selection
+                                selectedPriorityNumber = null;
+                                priorityIndicator.style.display = 'none';
+                                // Fall back to FIFO
+                                waitingNumbersList.sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
+                                const currentNumber = waitingNumbersList[0];
+                                currentQueueNumber.textContent = currentNumber.queue_number;
+                                console.log(`✓ Now Serving updated to: ${currentNumber.queue_number} (oldest waiting - FIFO)`);
+                            }
+                        } else {
+                            // No priority number, use FIFO (oldest served first)
+                            priorityIndicator.style.display = 'none';
+                            // Sort by creation date (oldest first) for service order - FIFO
+                            const waitingForService = [...waitingNumbersList].sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
+                            const currentNumber = waitingForService[0];
+                            currentQueueNumber.textContent = currentNumber.queue_number;
+                            console.log(`✓ Now Serving updated to: ${currentNumber.queue_number} (oldest waiting - FIFO service)`);
+                            console.log(`✓ Waiting numbers found: ${waitingNumbersList.map(n => n.queue_number)}`);
+                            console.log(`✓ Service order (oldest first): ${waitingForService.map(n => n.queue_number)}`);
+                            console.log(`✓ Display order (newest first): ${waitingNumbersList.map(n => n.queue_number)}`);
+                        }
+                    } else {
+                        currentQueueNumber.textContent = '--';
+                        priorityIndicator.style.display = 'none';
+                        console.log('✓ Now Serving: No waiting numbers');
+                    }
+                    
+                    // Count waiting numbers
+                    waitingCount.textContent = waitingNumbersList.length;
+                    console.log(`✓ Waiting count updated to: ${waitingNumbersList.length}`);
+                }
+            }
+            
+            // Function to update the called numbers grid from database
+            async function updateCalledNumbersGrid() {
+                const grid = document.getElementById('calledNumbersGrid');
+                const skippedGrid = document.getElementById('skippedNumbersGrid');
+                if (!grid || !skippedGrid) {
+                    console.error('❌ Grid elements not found');
+                    return;
+                }
+                
+                try {
+                    console.log('🔄 Starting updateCalledNumbersGrid...');
+                    
+                    // Fetch all queue numbers from the main queue (queue_numbers table)
+                    // Add cache-busting to ensure fresh data
+                    console.log('📡 Fetching queue numbers...');
+                    const response = await fetch('/api/queue/numbers?' + new Date().getTime(), {
+                        headers: {
+                            'Cache-Control': 'no-cache',
+                            'Pragma': 'no-cache'
+                        }
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`Queue API failed: ${response.status} ${response.statusText}`);
+                    }
+                    
+                    const queueNumbers = await response.json();
+                    console.log('✅ Queue numbers fetched:', queueNumbers);
+                    
+                    // Fetch called numbers with cache-busting
+                    console.log('📡 Fetching called numbers...');
+                    const calledResponse = await fetch('/api/called/numbers?' + new Date().getTime(), {
+                        headers: {
+                            'Cache-Control': 'no-cache',
+                            'Pragma': 'no-cache'
+                        }
+                    });
+                    
+                    if (!calledResponse.ok) {
+                        throw new Error(`Called numbers API failed: ${calledResponse.status} ${calledResponse.statusText}`);
+                    }
+                    
+                    const calledNumbers = await calledResponse.json();
+                    console.log('✅ Called numbers fetched:', calledNumbers);
+                    
+                    // Update Now Serving section
+                    updateNowServing(queueNumbers, calledNumbers);
+                    
+                    // Clear existing grid
+                    grid.innerHTML = '';
+                    skippedGrid.innerHTML = ''; // Clear skipped grid
+                    
+                    if (queueNumbers.length === 0 && calledNumbers.length === 0) {
+                        console.log('ℹ️ No data found - showing empty state');
+                        grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #94a3b8; padding: 1rem;">No numbers found</div>';
+                        skippedGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #94a3b8; padding: 1rem;">No skipped numbers</div>';
+                        // Disable both buttons when no numbers
+                        if (autoRestoreBtn) {
+                            autoRestoreBtn.disabled = true;
+                            autoRestoreBtn.style.opacity = '0.5';
+                            autoRestoreBtn.style.cursor = 'not-allowed';
+                        }
+                        if (callBtn) {
+                            callBtn.disabled = true;
+                            callBtn.style.opacity = '0.5';
+                            callBtn.style.cursor = 'not-allowed';
+                        }
+                        return;
+                    }
+                    
+                    // Get called numbers set to exclude them from waiting display
+                    const calledNumbersSet = new Set(calledNumbers.map(c => c.queue_number));
+                    console.log('📊 Called numbers set:', Array.from(calledNumbersSet));
+                    
+                    // Separate numbers by status from queue_numbers table
+                    const waitingNumbers = [];
+                    const skippedNumbers = [];
+                    
+                    console.log('🔍 Processing queue numbers...');
+                    console.log('Queue numbers from database:', queueNumbers);
+                    console.log('Called numbers:', calledNumbers);
+                    
+                    // Process queue numbers from database
+                    queueNumbers.forEach(queueEntry => {
+                        console.log(`🔍 Processing queue entry:`, queueEntry);
+                        if (queueEntry.status === 'waiting' && !calledNumbersSet.has(queueEntry.queue_number)) {
+                            // This is a waiting number
+                            waitingNumbers.push(queueEntry);
+                            console.log(`✅ Added to waiting: ${queueEntry.queue_number}`);
+                        } else if (queueEntry.status === 'skipped' && !calledNumbersSet.has(queueEntry.queue_number)) {
+                            // This is a skipped number
+                            skippedNumbers.push(queueEntry);
+                            console.log(`✅ Added to skipped: ${queueEntry.queue_number}`);
+                        } else {
+                            console.log(`ℹ️ Skipped entry ${queueEntry.queue_number} (status: ${queueEntry.status}, called: ${calledNumbersSet.has(queueEntry.queue_number)})`);
+                        }
+                    });
+                    
+                    // Sort waiting numbers by creation date (newest first - leftmost - LIFO)
+                    waitingNumbers.sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+                    
+                    // Sort skipped numbers by creation date (newest first - leftmost)
+                    skippedNumbers.sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+                    
+                    console.log('Waiting numbers (newest first - LIFO):', waitingNumbers.map(n => n.queue_number));
+                    console.log('Skipped numbers (newest first):', skippedNumbers.map(n => n.queue_number));
+                    
+                    // Add ALL numbers to the main grid (waiting + skipped)
+                    const allNumbers = [...waitingNumbers, ...skippedNumbers];
+                    if (allNumbers.length > 0) {
+                        allNumbers.forEach(queueEntry => {
+                            const btn = document.createElement('button');
+                            // Check if this number was previously skipped (has skipped_date)
+                            const wasPreviouslySkipped = queueEntry.skipped_date && queueEntry.skipped_date !== null;
+                            const isPrioritySelected = selectedPriorityNumber === queueEntry.queue_number;
+                            const isSkipped = queueEntry.status === 'skipped';
+                            
+                            // Set button class based on status and selection
+                            if (isSkipped) {
+                                btn.className = 'called-number-btn skipped';
+                            } else if (wasPreviouslySkipped) {
+                                btn.className = isPrioritySelected ? 'called-number-btn restored selected' : 'called-number-btn restored';
+                            } else {
+                                btn.className = 'called-number-btn';
+                            }
+                            
+                            btn.textContent = queueEntry.queue_number;
+                            btn.title = isSkipped 
+                                ? `Skipped: ${queueEntry.entry_text || 'No text'} (skipped: ${new Date(queueEntry.skipped_date).toLocaleTimeString()})`
+                                : wasPreviouslySkipped 
+                                    ? `Restored (was skipped): ${queueEntry.entry_text || 'No text'} (restored: ${new Date(queueEntry.created_date).toLocaleTimeString()}) - Click to prioritize`
+                                    : `Waiting: ${queueEntry.entry_text || 'No text'} (added: ${new Date(queueEntry.created_date).toLocaleTimeString()})`;
+                            
+                            // Make restored (orange) buttons clickable for priority selection
+                            if (wasPreviouslySkipped && !isSkipped) {
+                                btn.onclick = () => handlePrioritySelection(queueEntry.queue_number);
+                            } else {
+                                btn.onclick = () => handleNumberClick(queueEntry.queue_number, isSkipped ? 'skipped' : 'waiting');
+                            }
+                            
+                            grid.appendChild(btn);
+                        });
+                    }
+                    
+                    // Add skipped numbers to the separate skipped grid
+                    if (skippedNumbers.length > 0) {
+                        skippedNumbers.forEach(queueEntry => {
+                            const btn = document.createElement('button');
+                            btn.className = 'called-number-btn skipped';
+                            btn.textContent = queueEntry.queue_number;
+                            btn.title = `Skipped: ${queueEntry.entry_text || 'No text'} (skipped: ${new Date(queueEntry.skipped_date).toLocaleTimeString()})`;
+                            btn.onclick = () => handleNumberClick(queueEntry.queue_number, 'skipped');
+                            skippedGrid.appendChild(btn);
+                        });
+                    } else {
+                        // Show message when no skipped numbers
+                        skippedGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #94a3b8; padding: 1rem;">No skipped numbers</div>';
+                    }
+                    
+                    // Update button states
+                    const totalWaitingNumbers = waitingNumbers.length;
+                    const totalSkippedNumbers = skippedNumbers.length;
+                    const totalNumbers = totalWaitingNumbers + totalSkippedNumbers;
+                    
+                    if (totalWaitingNumbers > 0 || selectedPriorityNumber) {
+                        // Enable call button when there are waiting numbers OR a priority number is selected
+                        if (callBtn) {
+                            callBtn.disabled = false;
+                            callBtn.style.opacity = '1';
+                            callBtn.style.cursor = 'pointer';
+                            
+                            // Update call button text based on priority
+                            if (selectedPriorityNumber) {
+                                callBtn.textContent = `Call Priority: ${selectedPriorityNumber}`;
+                            } else {
+                                callBtn.textContent = 'Call';
+                            }
+                        }
+                    } else {
+                        if (callBtn) {
+                            callBtn.disabled = true;
+                            callBtn.style.opacity = '0.5';
+                            callBtn.style.cursor = 'not-allowed';
+                            callBtn.textContent = 'Call';
+                        }
+                    }
+                    
+                    // Show total count in the main grid title
+                    const mainGridTitle = document.querySelector('.called-numbers-container h2');
+                    if (mainGridTitle) {
+                        mainGridTitle.textContent = `Queue Numbers (${totalNumbers})`;
+                    }
+                    
+                    // Update skipped numbers count in the skipped grid title
+                    const skippedGridTitle = document.querySelector('.called-numbers-container:nth-child(2) h2');
+                    if (skippedGridTitle) {
+                        skippedGridTitle.textContent = `Skipped Numbers Queue (${totalSkippedNumbers})`;
+                    }
+                    
+                    // Update Call Skipped button state
+                    const callSkippedBtn = document.getElementById('callSkippedBtn');
+                    if (callSkippedBtn) {
+                        if (totalSkippedNumbers > 0) {
+                            callSkippedBtn.disabled = false;
+                            callSkippedBtn.style.opacity = '1';
+                            callSkippedBtn.style.cursor = 'pointer';
+                        } else {
+                            callSkippedBtn.disabled = true;
+                            callSkippedBtn.style.opacity = '0.5';
+                            callSkippedBtn.style.cursor = 'not-allowed';
+                        }
+                    }
+                    
+                    // Enable skip button only when there are called numbers (but don't show them)
+                    if (calledNumbers.length > 0 && !skipButtonUsed) {
+                        if (autoRestoreBtn) {
+                            autoRestoreBtn.disabled = false;
+                            autoRestoreBtn.style.opacity = '1';
+                            autoRestoreBtn.style.cursor = 'pointer';
+                            // Update button text to show the most recently called number (LIFO)
+                            // Sort by called_date to get the truly most recent (LIFO)
+                            const sortedCalledNumbers = [...calledNumbers].sort((a, b) => 
+                                new Date(b.called_date) - new Date(a.called_date)
+                            );
+                            const mostRecentCalledNumber = sortedCalledNumbers[0];
+                            autoRestoreBtn.textContent = `Skip Number: ${mostRecentCalledNumber.queue_number}`;
+                        }
+                    } else {
+                        if (autoRestoreBtn) {
+                            autoRestoreBtn.disabled = true;
+                            autoRestoreBtn.style.opacity = '0.5';
+                            autoRestoreBtn.style.cursor = 'not-allowed';
+                            if (skipButtonUsed) {
+                                autoRestoreBtn.textContent = 'Skip Used';
+                            } else {
+                                autoRestoreBtn.textContent = 'Skip';
+                            }
+                        }
+                    }
+                    
+                } catch (error) {
+                    console.error('❌ Error in updateCalledNumbersGrid:', error);
+                    console.error('❌ Error stack:', error.stack);
+                    
+                    // Show more specific error message
+                    const errorMessage = `Error loading queue data: ${error.message}`;
+                    grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: #ef4444; padding: 1rem;">${errorMessage}</div>`;
+                    skippedGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: #ef4444; padding: 1rem;">${errorMessage}</div>`;
+                    
+                    // Disable both buttons on error
+                    if (autoRestoreBtn) {
+                        autoRestoreBtn.disabled = true;
+                        autoRestoreBtn.style.opacity = '0.5';
+                        autoRestoreBtn.style.cursor = 'not-allowed';
+                    }
+                    if (callBtn) {
+                        callBtn.disabled = true;
+                        callBtn.style.opacity = '0.5';
+                        callBtn.style.cursor = 'not-allowed';
+                    }
+                }
+            }
+            
+            // Function to handle number button clicks (now just for display purposes)
+            function handleNumberClick(queueNumber, status) {
+                // Numbers are now just for display - no selection needed
+            }
+
+            // Function to handle priority selection (restored numbers)
+            async function handlePrioritySelection(queueNumber) {
+                if (selectedPriorityNumber === queueNumber) {
+                    // If already selected, remove priority
+                    selectedPriorityNumber = null;
+                    showNotification(`Number ${queueNumber} is no longer prioritized. Returning to FIFO order.`);
+                } else {
+                    // Set new priority number
+                    selectedPriorityNumber = queueNumber;
+                    showNotification(`Number ${queueNumber} is now prioritized and will be called next.`);
+                }
+                await updateCalledNumbersGrid(); // Update grid to reflect selection
+            }
+            
+            // Function to clear priority selection
+            function clearPrioritySelection() {
+                if (selectedPriorityNumber) {
+                    const number = selectedPriorityNumber;
+                    selectedPriorityNumber = null;
+                    showNotification(`Priority cleared for number ${number}. Returning to FIFO order.`);
+                    updateCalledNumbersGrid();
+                }
+            }
+            
+            // Function to show priority help
+            function showPriorityHelp() {
+                const helpMessage = `
+                    🎯 Priority System Guide:
+                    
+                    • Orange numbers are "restored" (previously skipped)
+                    • Click any orange number to prioritize it
+                    • Priority numbers are called BEFORE waiting numbers
+                    • Press ESC key or use "Clear Priority" button to remove priority
+                    • Priority automatically clears after calling
+                    
+                    💡 Tip: Use priority for urgent cases or to jump ahead in line!
+                `;
+                
+                // Create a modal-like help display
+                const helpModal = document.createElement('div');
+                helpModal.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+                    color: white;
+                    padding: 2rem;
+                    border-radius: 12px;
+                    border: 2px solid rgba(234, 88, 12, 0.5);
+                    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+                    z-index: 10000;
+                    max-width: 400px;
+                    backdrop-filter: blur(20px);
+                    font-family: monospace;
+                    white-space: pre-line;
+                    line-height: 1.6;
+                `;
+                
+                helpModal.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎯</div>
+                        <h3 style="margin: 0; color: #fbbf24;">Priority System Help</h3>
+                    </div>
+                    <div style="font-size: 0.875rem; opacity: 0.9;">
+                        ${helpMessage}
+                    </div>
+                    <div style="text-align: center; margin-top: 1.5rem;">
+                        <button onclick="this.parentElement.parentElement.remove()" 
+                                style="padding: 0.5rem 1.5rem; background: #ea580c; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                            Got it!
+                        </button>
+                    </div>
+                `;
+                
+                document.body.appendChild(helpModal);
+                
+                // Auto-remove after 10 seconds
+                setTimeout(() => {
+                    if (helpModal.parentElement) {
+                        helpModal.remove();
+                    }
+                }, 10000);
+            }
+            
+            // Call the next waiting number functionality
+            async function callNextNumber() {
+                try {
+                    let numberToCall;
+                    
+                    if (selectedPriorityNumber) {
+                        // Call the selected priority number
+                        numberToCall = selectedPriorityNumber;
+                        console.log(`✓ Calling PRIORITY number: ${numberToCall}`);
+                    } else {
+                        // Get the first waiting number (FIFO)
+                        const response = await fetch('/api/queue/current');
+                        const currentQueue = await response.json();
+                        
+                        if (!currentQueue) {
+                            showNotification('No waiting numbers to call!');
+                            return;
+                        }
+                        
+                        numberToCall = currentQueue.queue_number;
+                        console.log(`✓ Calling FIFO number: ${numberToCall}`);
+                    }
+                    
+                    // Add the number to the called_numbers table
+                    const addResponse = await fetch('/api/called/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ 
+                            queueNumber: numberToCall,
+                            entryText: '' // We'll get this from the queue entry if needed
+                        })
+                    });
+                    
+                    // Reset priority selection after calling
+                    if (selectedPriorityNumber) {
+                        selectedPriorityNumber = null;
+                        showNotification(`Priority number ${numberToCall} has been called and removed from priority.`);
+                        updatePriorityUI(); // Update priority UI
+                    } else {
+                        showNotification(`Successfully called number: ${numberToCall}`);
+                    }
+                    
+                    // Reset skip button state for new call
+                    skipButtonUsed = false;
+                    
+                    await updateCalledNumbersGrid();
+                } catch (error) {
+                    showNotification('Error calling number. Please try again.');
+                }
+            }
+            
+            // Call the next skipped number functionality
+            async function callNextSkippedNumber() {
+                try {
+                    // Get the first skipped number (oldest first for service)
+                    const response = await fetch('/api/queue/numbers');
+                    const queueNumbers = await response.json();
+                    
+                    // Filter for skipped numbers
+                    const skippedNumbers = queueNumbers.filter(q => q.status === 'skipped');
+                    
+                    if (skippedNumbers.length === 0) {
+                        showNotification('No skipped numbers to call!');
+                        return;
+                    }
+                    
+                    // Sort by creation date (oldest first for service - FIFO, but display shows newest first)
+                    const skippedForService = [...skippedNumbers].sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
+                    const numberToCall = skippedForService[0].queue_number;
+                    
+                    console.log(`✓ Calling skipped number: ${numberToCall}`);
+                    console.log(`✓ Skipped numbers display order (newest first): ${skippedNumbers.map(n => n.queue_number)}`);
+                    console.log(`✓ Service order (oldest first - FIFO): ${skippedForService.map(n => n.queue_number)}`);
+                    
+                    // Add the number to the called_numbers table
+                    const addResponse = await fetch('/api/called/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ 
+                            queueNumber: numberToCall,
+                            entryText: ''
+                        })
+                    });
+                    
+                    if (!addResponse.ok) {
+                        showNotification('Error calling skipped number. Please try again.');
+                        return;
+                    }
+                    
+                    showNotification(`Successfully called skipped number: ${numberToCall}`);
+                    
+                    // Reset skip button state for new call
+                    skipButtonUsed = false;
+                    
+                    await updateCalledNumbersGrid();
+                } catch (error) {
+                    showNotification('Error calling skipped number. Please try again.');
+                }
+            }
+            
+
+            
+            // Show notification function
+            function showNotification(message) {
+                const notification = document.getElementById('notification');
+                const notificationText = document.getElementById('notificationText');
+                notificationText.textContent = message;
+                notification.classList.add('show');
+                
+                // Clear any existing timeout
+                if (window.notificationTimeout) {
+                    clearTimeout(window.notificationTimeout);
+                }
+                
+                // Hide notification after 3 seconds
+                window.notificationTimeout = setTimeout(() => {
+                    hideNotification();
+                }, 3000);
+            }
+            
+            // Hide notification function
+            function hideNotification() {
+                const notification = document.getElementById('notification');
+                notification.classList.remove('show');
+            }
+            
+            // Event listeners
+            
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && selectedPriorityNumber) {
+                    clearPrioritySelection();
+                }
+            });
+            
+            if (autoRestoreBtn) {
+                autoRestoreBtn.addEventListener('click', async () => {
+                 try {
+                     const response = await fetch('/api/called/skip-current', {
+                         method: 'POST',
+                         headers: {
+                             'Content-Type': 'application/json'
+                         }
+                     });
+                     
+                     if (response.ok) {
+                         const result = await response.json();
+                         if (result.skipped) {
+                             showNotification(`Number ${result.queueNumber} has been skipped and restored to the waiting queue`);
+                             skipButtonUsed = true; // Mark skip button as used
+                         } else {
+                             showNotification(result.message || 'No numbers available to skip');
+                         }
+                         await updateCalledNumbersGrid();
+                     } else {
+                         const errorData = await response.json();
+                         showNotification(`Failed to skip: ${errorData.error || 'Unknown error'}`);
+                     }
+                 } catch (error) {
+                     console.error('Error in skip function:', error);
+                     showNotification('Error skipping number. Please try again.');
+                 }
+             });
+            }
+            
+            if (callBtn) {
+                callBtn.addEventListener('click', callNextNumber);
+            }
+            
+            // Add event listener for Call Skipped button
+            const callSkippedBtn = document.getElementById('callSkippedBtn');
+            if (callSkippedBtn) {
+                callSkippedBtn.addEventListener('click', callNextSkippedNumber);
+            }
+
+            // Removed mute button event listener
+            
+            // Initialize the called numbers grid
+            updateCalledNumbersGrid();
+            
+            // Initialize priority UI
+            updatePriorityUI();
+            
+            // Removed preloadAudioFiles()
+            
+            // Refresh queue data every 1 second for real-time updates
+            setInterval(updateCalledNumbersGrid, 1000); // Changed to 1000ms (1 second)
+            
+            // Also refresh immediately when the page becomes visible (for better sync)
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    console.log('Page became visible, refreshing queue data...');
+                    updateCalledNumbersGrid();
+                }
+            });
+        });
+        
+        // Manual refresh function for debugging
+        window.manualRefresh = async function() {
+            console.log('🔄 Manual refresh triggered...');
+            try {
+                await updateCalledNumbersGrid();
+                console.log('✅ Manual refresh completed');
+            } catch (error) {
+                console.error('❌ Manual refresh failed:', error);
+            }
+        };
+        
+        // Manual function to test individual API endpoints
+        window.testAPI = async function(endpoint) {
+            console.log(`🧪 Testing API endpoint: ${endpoint}`);
+            try {
+                const response = await fetch(endpoint);
+                console.log(`Status: ${response.status}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Data:', data);
+                    return data;
+                } else {
+                    console.error('API failed:', response.statusText);
+                    return null;
+                }
+            } catch (error) {
+                console.error('Request failed:', error);
+                return null;
+            }
+        };
+        
+        // Manual function to check current state
+        window.checkState = function() {
+            console.log('📊 Current State Check:');
+            console.log('Grid elements:', {
+                calledNumbersGrid: !!document.getElementById('calledNumbersGrid'),
+                skippedNumbersGrid: !!document.getElementById('skippedNumbersGrid')
+            });
+            console.log('Button elements:', {
+                autoRestoreBtn: !!document.getElementById('autoRestoreBtn'),
+                callBtn: !!document.getElementById('callBtn'),
+                callSkippedBtn: !!document.getElementById('callSkippedBtn')
+            });
+            console.log('Variables:', {
+                selectedPriorityNumber,
+                skipButtonUsed,
+                lastCalledNumber
+            });
+        };
+        
+        // Clear all data functionality
+        async function clearAllData() {
+            if (confirm('Are you sure you want to clear ALL data? This will remove all queue numbers, called numbers, and bingo grid state. This action cannot be undone.')) {
+                try {
+                    const response = await fetch('/api/clear-all', {
+                        method: 'DELETE',
+                        headers: {
+                            'Cache-Control': 'no-cache',
+                            'Pragma': 'no-cache'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        showNotification('All data cleared successfully');
+                        console.log('✓ All data cleared:', result);
+                        
+                        // Reset priority selection
+                        selectedPriorityNumber = null;
+                        
+                        // Force multiple immediate updates to ensure the UI reflects the cleared state
+                        // This bypasses any potential caching issues
+                        await updateCalledNumbersGrid();
+                        
+                        // Force a second update after a short delay to ensure consistency
+                        setTimeout(async () => {
+                            await updateCalledNumbersGrid();
+                        }, 100);
+                        
+                        // The setInterval will continue to refresh every 1 second as usual
+                    } else {
+                        const errorData = await response.json();
+                        showNotification(`Failed to clear data: ${errorData.error || 'Unknown error'}`);
+                        console.error('✗ Failed to clear data:', errorData);
+                    }
+                } catch (error) {
+                    showNotification('Error clearing data. Please try again.');
+                    console.error('✗ Error clearing data:', error);
+                }
+            }
+        }
+
+        // Fullscreen functionality
+        function goFullscreen() {
+            const docElm = document.documentElement;
+            const fullscreenButton = document.querySelector('.corner-button-3');
+            
+            // Check if already in fullscreen
+            if (document.fullscreenElement || 
+                document.webkitFullscreenElement || 
+                document.mozFullScreenElement || 
+                document.msFullscreenElement) {
+                // Exit fullscreen
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                fullscreenButton.title = "Fullscreen";
+            } else {
+                // Enter fullscreen
+                if (docElm.requestFullscreen) {
+                    docElm.requestFullscreen();
+                } else if (docElm.webkitRequestFullscreen) {
+                    docElm.webkitRequestFullscreen();
+                } else if (docElm.mozRequestFullScreen) {
+                    docElm.mozRequestFullScreen();
+                } else if (docElm.msRequestFullscreen) {
+                    docElm.msRequestFullscreen();
+                }
+                fullscreenButton.title = "Exit Fullscreen";
+            }
+        }
+
+        // Mouse movement detection with delay for corner buttons
+        let mouseTimeout;
+        const fullscreenButton = document.querySelector('.corner-button-3');
+        const clearButton = document.querySelector('.corner-button-4');
+
+        document.addEventListener('mousemove', function() {
+            // Show buttons
+            fullscreenButton.classList.add('show');
+            clearButton.classList.add('show');
+            
+            // Clear existing timeout
+            clearTimeout(mouseTimeout);
+            
+            // Hide buttons after 1 second of no mouse movement
+            mouseTimeout = setTimeout(function() {
+                fullscreenButton.classList.remove('show');
+                clearButton.classList.remove('show');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

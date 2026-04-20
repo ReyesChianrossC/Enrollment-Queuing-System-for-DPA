@@ -1,0 +1,2744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sender - Del Pilar Academy</title>
+    <link rel="stylesheet" href="sender.css">
+    <style>
+        /* Called Numbers Grid Styles for Queue Management */
+        .called-numbers-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0.5rem 1rem 1rem 1rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        /* Add spacing between multiple waiting numbers sections */
+        .called-numbers-container + .called-numbers-container {
+            margin-top: 2rem;
+        }
+        
+        .called-numbers-container h2 {
+            color: #60a5fa;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .called-numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 8px;
+            margin: 0 auto 1rem auto;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 1rem;
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(96, 165, 250, 0.3);
+            width: fit-content;
+            max-width: 100%;
+            overflow: visible;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            min-height: auto;
+        }
+        
+        .called-number-btn {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1;
+            background: rgba(30, 41, 59, 0.9);
+            border: 2px solid #475569;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(10px, 1.2vw, 14px);
+            font-weight: 600;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            min-width: 0;
+            min-height: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .called-number-btn:hover {
+            background: rgba(96, 165, 250, 0.15);
+            border-color: #60a5fa;
+            box-shadow: 0 4px 16px rgba(96, 165, 250, 0.3);
+            color: #f1f5f9;
+        }
+        
+        .called-number-btn.selected {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            border-color: #60a5fa;
+            box-shadow: 0 6px 20px rgba(96, 165, 250, 0.5);
+        }
+        
+        .called-number-btn.selected:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            box-shadow: 0 8px 24px rgba(96, 165, 250, 0.6);
+        }
+        
+        .called-number-btn.completed {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            border-color: #059669;
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.4);
+        }
+        
+        .called-number-btn.completed:hover {
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.5);
+        }
+        
+
+        
+
+        
+        .called-number-btn.priority {
+            background: linear-gradient(135deg, #7c2d12 0%, #a16207 100%) !important;
+            color: white !important;
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.8), 0 0 40px rgba(245, 158, 11, 0.4) !important;
+            filter: brightness(1.2) !important;
+        }
+        
+        .called-number-btn.priority:hover {
+            background: linear-gradient(135deg, #92400e 0%, #ca8a04 100%) !important;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.9), 0 0 50px rgba(245, 158, 11, 0.5) !important;
+            filter: brightness(1.3) !important;
+        }
+        
+        .called-number-btn.skipped {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            border-color: #dc2626;
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
+        }
+        
+        .called-number-btn.skipped:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+        }
+        
+        .called-number-btn.called {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            border-color: #dc2626;
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
+        }
+        
+        .called-number-btn.called:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.5);
+        }
+        
+        /* Now Serving Section Styles */
+        .now-serving-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 1.25rem;
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(96, 165, 250, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            z-index: 1000;
+            min-width: 140px;
+            max-width: 170px;
+        }
+        
+        .now-serving-container .current-queue {
+            margin-bottom: 0.75rem;
+        }
+        
+        .now-serving-container .queue-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 0.375rem;
+        }
+        
+        .now-serving-container .queue-number {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #fbbf24;
+            text-shadow: 0 0 0.5rem rgba(251, 191, 36, 0.3);
+            display: block;
+        }
+        
+        .now-serving-container .queue-stats {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        
+        .now-serving-container .waiting-count {
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        .now-serving-container .skipped-count {
+            color: #ea580c;
+            font-weight: 600;
+        }
+        
+        .called-number-btn.called {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            border-color: #dc2626;
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
+        }
+        
+        .called-number-btn.called:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+        }
+        
+        .control-buttons {
+            display: flex;
+            flex-direction: row;
+            gap: 0.5rem;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* Ensure no expansion animations for control buttons */
+        .control-btn {
+            transform: none !important;
+            transition: none !important;
+        }
+        
+        .control-btn:hover {
+            transform: none !important;
+        }
+        
+        .control-btn:active {
+            transform: none !important;
+        }
+        
+        .control-btn.call-btn {
+            transform: none !important;
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+        }
+        
+        .control-btn.call-btn:hover {
+            transform: none !important;
+            background: linear-gradient(135deg, #047857, #065f46);
+        }
+        
+        .control-btn.skip-btn {
+            transform: none !important;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+        }
+        
+        .control-btn.skip-btn:hover {
+            transform: none !important;
+            background: linear-gradient(135deg, #b91c1c, #991b1b);
+        }
+        
+        .control-btn.complete-btn {
+            transform: none !important;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+        }
+        
+        .control-btn.disabled {
+            transform: none !important;
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: #9ca3af;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .control-btn.disabled:hover {
+            transform: none !important;
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: #9ca3af;
+        }
+        
+        .control-btn.complete-btn:hover {
+            transform: none !important;
+            background: linear-gradient(135deg, #6d28d9, #5b21b6);
+        }
+        
+        @media (max-width: 768px) {
+            .called-numbers-grid {
+                grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+                gap: 6px;
+                padding: 0.75rem;
+                width: fit-content;
+            }
+            
+            .called-number-btn {
+                font-size: clamp(8px, 2vw, 12px);
+            }
+            
+
+            
+            .now-serving-container {
+                top: 15px;
+                right: 15px;
+                padding: 1rem;
+                min-width: 120px;
+                max-width: 150px;
+            }
+            
+            .now-serving-container .queue-number {
+                font-size: 1.5rem;
+            }
+            
+            .control-buttons {
+                gap: 0.25rem;
+            }
+            
+            /* Control button responsive styles removed */
+        }
+
+        /* Bingo Grid Styles */
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(20, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            margin: 0 auto 1rem auto;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 1.5rem;
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(96, 165, 250, 0.3);
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            min-height: auto;
+            overflow: visible;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        .bingo-cell {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1;
+            background: rgba(30, 41, 59, 0.9);
+            border: 0.5px solid #475569;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(6px, 0.7vw, 10px);
+            font-weight: 600;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.3);
+            padding: 0.75rem;
+        }
+        
+        .bingo-cell:hover {
+            background: rgba(96, 165, 250, 0.15);
+            border-color: #60a5fa;
+            transform: scale(1.002);
+            box-shadow: 0 0.25px 1px rgba(96, 165, 250, 0.3);
+            color: #f1f5f9;
+        }
+        
+        .bingo-cell.selected {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            border-color: #60a5fa;
+            transform: scale(1.005);
+            box-shadow: 0 0.4px 1.5px rgba(96, 165, 250, 0.5);
+        }
+        
+        .bingo-cell.selected:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            transform: scale(1.008);
+            box-shadow: 0 0.5px 2px rgba(96, 165, 250, 0.6);
+        }
+        
+        .bingo-cell.blue-selected {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            border-color: #60a5fa;
+            transform: scale(1.005);
+            box-shadow: 0 0.4px 1.5px rgba(96, 165, 250, 0.5);
+        }
+        
+        .bingo-cell.skipped {
+            background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+            color: white;
+            border-color: #ea580c;
+            transform: scale(1.002);
+            box-shadow: 0 0.25px 1px rgba(234, 88, 12, 0.4);
+        }
+        
+        .bingo-cell.skipped:hover {
+            background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%);
+            box-shadow: 0 0.4px 1.5px rgba(234, 88, 12, 0.5);
+        }
+        
+        .bingo-cell.hidden {
+            background: rgba(15, 23, 42, 0.4);
+            color: #475569;
+            border-color: #1e293b;
+            opacity: 0.5;
+            transform: scale(0.95);
+            cursor: default;
+        }
+        
+        .bingo-cell.hidden:hover {
+            background: rgba(15, 23, 42, 0.6);
+            opacity: 0.7;
+            transform: scale(0.98);
+        }
+        
+        /* Priority styling for bingo grid */
+        .bingo-cell.priority {
+            background: linear-gradient(135deg, #7c2d12 0%, #a16207 100%);
+            color: white;
+            border-color: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.8), 0 0 40px rgba(245, 158, 11, 0.4);
+            filter: brightness(1.2);
+        }
+        
+        .bingo-cell.priority:hover {
+            background: linear-gradient(135deg, #92400e 0%, #ca8a04 100%);
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.9), 0 0 50px rgba(245, 158, 11, 0.5);
+            filter: brightness(1.3);
+        }
+        
+        /* Responsive bingo grid adjustments */
+        @media (max-width: 1200px) {
+            .bingo-grid {
+                grid-template-columns: repeat(20, 1fr);
+                grid-template-rows: repeat(3, 1fr);
+                gap: 8px;
+                padding: 1rem;
+                width: 100%;
+            }
+            
+            .bingo-cell {
+                font-size: clamp(10px, 1.5vw, 16px);
+                padding: 0.5rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .bingo-grid {
+                grid-template-columns: repeat(20, 1fr);
+                grid-template-rows: repeat(3, 1fr);
+                gap: 6px;
+                padding: 0.75rem;
+                width: 100%;
+            }
+            
+            .bingo-cell {
+                font-size: clamp(8px, 1.2vw, 14px);
+                padding: 0.375rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .now-serving-container {
+                top: 10px;
+                right: 10px;
+                padding: 0.75rem;
+                min-width: 100px;
+                max-width: 130px;
+            }
+            
+            .now-serving-container .queue-number {
+                font-size: 1.25rem;
+            }
+            
+            .now-serving-container .queue-label {
+                font-size: 0.75rem;
+            }
+            
+            .now-serving-container .queue-stats {
+                font-size: 0.625rem;
+            }
+            
+            .bingo-grid {
+                grid-template-columns: repeat(20, 1fr);
+                grid-template-rows: repeat(3, 1fr);
+                gap: 4px;
+                padding: 0.5rem;
+                width: 100%;
+            }
+            
+            .bingo-cell {
+                font-size: clamp(7px, 1vw, 12px);
+                padding: 0.25rem;
+            }
+        }
+
+        /* Notification styles */
+        .notification {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100%);
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 8px 32px rgba(5, 150, 105, 0.4);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1001;
+            max-width: 300px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(5, 150, 105, 0.3);
+            border-top: none;
+        }
+        
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Clear Confirmation Modal Styles */
+        .clear-confirm-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .clear-confirm-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .clear-confirm-content {
+            background: rgba(15, 23, 42, 0.95);
+            border: 2px solid rgba(220, 38, 38, 0.5);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        
+        .clear-confirm-modal.show .clear-confirm-content {
+            transform: scale(1);
+        }
+        
+        .clear-confirm-content h3 {
+            color: #fbbf24;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        
+        .clear-confirm-content p {
+            color: #cbd5e1;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .clear-confirm-content p strong {
+            color: #ef4444;
+            font-weight: 600;
+        }
+        
+        .clear-confirm-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+        
+        .clear-confirm-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        
+        .clear-confirm-yes {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
+        }
+        
+        .clear-confirm-yes:hover {
+            background: linear-gradient(135deg, #b91c1c, #991b1b);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.6);
+        }
+        
+        .clear-confirm-no {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+            box-shadow: 0 4px 16px rgba(107, 114, 128, 0.4);
+        }
+        
+        .clear-confirm-no:hover {
+            background: linear-gradient(135deg, #4b5563, #374151);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(107, 114, 128, 0.6);
+        }
+
+        /* Responsive notification adjustments */
+        @media (max-width: 768px) {
+            .notification {
+                top: 0;
+                left: 50%;
+                right: auto;
+                max-width: 90%;
+                transform: translateX(-50%) translateY(-100%);
+            }
+            
+            .notification.show {
+                transform: translateX(-50%) translateY(0);
+            }
+            
+            .clear-confirm-content {
+                padding: 1.5rem;
+                max-width: 90%;
+            }
+            
+            .clear-confirm-buttons {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            
+            .clear-confirm-btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="corner-button corner-button-3" onclick="goFullscreen()" title="Fullscreen">
+        <img src="/utility/images/fullscreen logo.svg" alt="Fullscreen" class="button-icon">
+    </button>
+    
+    <button class="corner-button corner-button-4" onclick="clearAllDatabase()" title="Clear All Database Entries">
+        <img src="/utility/images/trash.svg" alt="Clear All" class="button-icon">
+    </button>
+    
+    
+    
+    <a href="/home.html" class="logo-link">
+        <img src="/utility/images/delpa logo.png" alt="Delpa Logo" class="delpa-logo">
+    </a>
+    
+    
+
+    <div class="bingo-container">
+        <h1 class="bingo-title">Queue Management</h1>
+        
+        <!-- Now Serving Section - UI Only -->
+        <div class="now-serving-container">
+            <div class="current-queue">
+                <span class="queue-label">Now Serving:</span>
+                <span class="queue-number" id="currentQueueNumber">--</span>
+            </div>
+            <div class="queue-stats">
+                <span class="waiting-count" id="waitingCount">0</span> waiting
+                <div id="priorityInfo" style="display: none;">
+                    <span style="color: #f59e0b; font-weight: 600;">⭐ PRIORITY</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="called-numbers-container">
+            <h2>Waiting Queue</h2>
+            <div class="called-numbers-grid" id="calledNumbersGrid">
+                <!-- Waiting queue numbers will be populated here as buttons -->
+            </div>
+            
+            <!-- Control buttons -->
+            <div class="control-buttons">
+                <button id="callBtn" class="control-btn call-btn">Call Next</button>
+            </div>
+                </div>
+        
+        <!-- Real-time Queue Display -->
+        <div class="called-numbers-container">
+            <h2>Real Time Queue</h2>
+            <div class="bingo-grid" id="bingoGrid">
+                <!-- Real-time queue will be displayed here -->
+            </div>
+        </div>
+        
+        <!-- Notification container -->
+        <div id="notification" class="notification">
+            <div class="notification-content">
+                <span id="notificationText"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const calledNumbersGrid = document.getElementById('calledNumbersGrid');
+            const callBtn = document.getElementById('callBtn');
+            
+            // Queue management
+            let lastCalledNumber = null; // Track the last called number
+            let priorityNumber = null; // Track the priority number
+            
+            
+            
+            // Function to update Now Serving display with Next in Line logic
+            async function updateNowServing() {
+                try {
+                    const currentQueueElement = document.getElementById('currentQueueNumber');
+                    const priorityInfoElement = document.getElementById('priorityInfo');
+                    const waitingCountElement = document.getElementById('waitingCount');
+                    const queueLabelElement = document.querySelector('.queue-label');
+                    
+                    // Check for called numbers first
+                    const calledResponse = await fetch('/api/called/numbers');
+                    if (calledResponse.ok) {
+                        const calledNumbers = await calledResponse.json();
+                        
+                        // Filter for numbers that are currently called (not completed/skipped)
+                        const activeCalledNumbers = calledNumbers.filter(cn => cn.status === 'called');
+                        
+                        if (activeCalledNumbers.length > 0) {
+                            // There are called numbers - show "Now Serving:" with most recent called number
+                            const mostRecentCalled = activeCalledNumbers[0]; // Assuming they're ordered by most recent first
+                            currentQueueElement.textContent = mostRecentCalled.queue_number;
+                            queueLabelElement.textContent = 'Now Serving:';
+                            
+                            // Check if this is a priority number
+                            if (mostRecentCalled.priority === 1) {
+                                priorityInfoElement.style.display = 'block';
+                                console.log(`🎯 Now Serving: called priority number ${mostRecentCalled.queue_number}`);
+                            } else {
+                                priorityInfoElement.style.display = 'none';
+                                console.log(`⏰ Now Serving: called number ${mostRecentCalled.queue_number}`);
+                            }
+                            
+                            // Update waiting count
+                            const statsResponse = await fetch('/api/queue/stats');
+                            if (statsResponse.ok) {
+                                const statsData = await statsResponse.json();
+                                if (waitingCountElement && statsData.waiting !== undefined) {
+                                    waitingCountElement.textContent = statsData.waiting;
+                                }
+                            }
+                            return; // Exit early - we're showing called number
+                        }
+                    }
+                    
+                    // No called numbers - show "Next in Line:" with next number
+                    queueLabelElement.textContent = 'Next in Line:';
+                    
+                    // Check for priority numbers first
+                    const priorityResponse = await fetch('/api/queue/priority');
+                    if (priorityResponse.ok) {
+                        const priorityData = await priorityResponse.json();
+                        
+                        if (priorityData.priorityNumber) {
+                            // We have a priority number - display it as next in line
+                            currentQueueElement.textContent = priorityData.priorityNumber;
+                            priorityInfoElement.style.display = 'block';
+                            console.log(`🎯 Next in Line: Priority number ${priorityData.priorityNumber}`);
+                        } else {
+                            // No priority number - get next waiting number
+                            const nextResponse = await fetch('/api/queue/next');
+                            if (nextResponse.ok) {
+                                const nextData = await nextResponse.json();
+                                
+                                if (nextData.nextNumber !== null && nextData.nextNumber !== undefined) {
+                                    currentQueueElement.textContent = nextData.nextNumber;
+                                    priorityInfoElement.style.display = 'none';
+                                    console.log(`⏰ Next in Line: Next number ${nextData.nextNumber}`);
+                                } else {
+                                    // No next number available - empty queue
+                                    currentQueueElement.textContent = '--';
+                                    priorityInfoElement.style.display = 'none';
+                                    console.log('📋 Next in Line: No numbers in queue');
+                                }
+                            } else {
+                                // Fallback if API fails
+                                currentQueueElement.textContent = '--';
+                                priorityInfoElement.style.display = 'none';
+                                console.log('📋 Next in Line: API error, showing default');
+                            }
+                        }
+                        
+                        // Update waiting count with total number of waiting entries
+                        const statsResponse = await fetch('/api/queue/stats');
+                        if (statsResponse.ok) {
+                            const statsData = await statsResponse.json();
+                            if (waitingCountElement && statsData.waiting !== undefined) {
+                                waitingCountElement.textContent = statsData.waiting;
+                                console.log(`📊 Updated waiting count: ${statsData.waiting}`);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error updating Now Serving:', error);
+                }
+            }
+            
+            // Function to sort waiting numbers by status and arrival time
+            // NOTE: This function now maintains ORIGINAL POSITION for display purposes
+            // Priority numbers stay where they were placed, but get called first when their turn comes
+            // Skipped numbers are sorted by skip_date (most recently skipped goes last - FIFO order)
+            function sortWaitingNumbers(waitingNumbers) {
+                console.log('🔍 Input to sorting function:', waitingNumbers);
+                console.log('🔍 Input details:', waitingNumbers.map(q => `${q.queue_number}: status=${q.status}, was_skipped=${q.was_skipped}, skip_date=${q.skip_date || 'none'}, priority=${q.priority}`));
+                
+                const sorted = waitingNumbers.sort((a, b) => {
+                    // NEW LOGIC: Maintain original position, but prioritize for calling
+                    // 1. Priority numbers (highest call priority - called first when their turn comes)
+                    // 2. Regular waiting numbers (normal call priority - called second) 
+                    // 3. Skipped numbers (lowest call priority - called last, sorted by skip date)
+                    
+                    // Check if either number is effectively "skipped"
+                    const aIsSkipped = a.status === 'skipped' || a.was_skipped === 1;
+                    const bIsSkipped = b.status === 'skipped' || b.was_skipped === 1;
+                    
+                    if (aIsSkipped !== bIsSkipped) {
+                        if (!aIsSkipped) return -1; // a is waiting, b is skipped (a has higher priority)
+                        if (!bIsSkipped) return 1;  // a is skipped, b is waiting (b has higher priority)
+                    }
+                    
+                    // If both are skipped, sort by skip date (most recently skipped goes last)
+                    if (aIsSkipped && bIsSkipped) {
+                        if (a.skip_date && b.skip_date) {
+                            const skipTimeA = new Date(a.skip_date).getTime();
+                            const skipTimeB = new Date(b.skip_date).getTime();
+                            if (skipTimeA !== skipTimeB) {
+                                return skipTimeA - skipTimeB; // Earlier skip date comes first (FIFO)
+                            }
+                        }
+                    }
+                    
+                    // Then sort by arrival time (created_at) - earliest first (maintains original position)
+                    if (a.created_at && b.created_at) {
+                        const timeA = new Date(a.created_at).getTime();
+                        const timeB = new Date(b.created_at).getTime();
+                        if (timeA !== timeB) {
+                            return timeA - timeB;
+                        }
+                    }
+                    
+                    // If same arrival time, sort by queue number for consistency
+                    return a.queue_number - b.queue_number;
+                });
+                
+                // Debug: Log the comparison logic for the first few items
+                if (sorted.length > 1) {
+                    console.log('🔍 Sort comparison example:');
+                    console.log(`  Comparing ${sorted[0].queue_number} vs ${sorted[1].queue_number}:`);
+                    console.log(`    ${sorted[0].queue_number}: priority=${sorted[0].priority}, was_skipped=${sorted[0].was_skipped}`);
+                    console.log(`    ${sorted[1].queue_number}: priority=${sorted[1].priority}, was_skipped=${sorted[1].was_skipped}`);
+                }
+                
+                // Log the sorting result for debugging
+                console.log('📊 Sorting result:', sorted.map(q => `${q.queue_number}(${q.status}${q.was_skipped === 1 ? ',was_skipped' : ''}${q.skip_date ? `,skip_date=${q.skip_date}` : ''}${q.priority === 1 ? ',PRIORITY' : ''})`));
+                console.log('📊 Detailed sorting result:', sorted);
+                console.log('📊 Expected order: Original position maintained, priority only affects call order, skipped numbers sorted by skip date (FIFO)');
+                
+                return sorted;
+            }
+            
+            // Function to determine the next number to call (respects priority while maintaining display order)
+            function getNextNumberToCall(waitingNumbers) {
+                if (waitingNumbers.length === 0) return null;
+                
+                // First, check if there are any priority numbers
+                const priorityNumbers = waitingNumbers.filter(q => q.priority === 1);
+                
+                if (priorityNumbers.length > 0) {
+                    // If there are priority numbers, return the first one in arrival order
+                    const sortedPriority = priorityNumbers.sort((a, b) => {
+                        if (a.created_at && b.created_at) {
+                            return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+                        }
+                        return a.queue_number - b.queue_number;
+                    });
+                    console.log(`🎯 Found ${priorityNumbers.length} priority number(s), returning first: ${sortedPriority[0].queue_number}`);
+                    return sortedPriority[0];
+                }
+                
+                // No priority numbers, return the first regular waiting number (not skipped)
+                const regularWaiting = waitingNumbers.filter(q => !(q.status === 'skipped' || q.was_skipped === 1));
+                
+                if (regularWaiting.length > 0) {
+                    // Sort by arrival time to maintain FIFO order
+                    const sortedRegular = regularWaiting.sort((a, b) => {
+                        if (a.created_at && b.created_at) {
+                            return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+                        }
+                        return a.queue_number - b.queue_number;
+                    });
+                    console.log(`📋 No priority numbers, returning first regular waiting: ${sortedRegular[0].queue_number}`);
+                    return sortedRegular[0];
+                }
+                
+                // Only skipped numbers remain, return the first one (earliest skip date)
+                const skippedNumbers = waitingNumbers.filter(q => q.status === 'skipped' || q.was_skipped === 1);
+                if (skippedNumbers.length > 0) {
+                    const sortedSkipped = skippedNumbers.sort((a, b) => {
+                        // Sort by skip date first (earliest skip date comes first - FIFO)
+                        if (a.skip_date && b.skip_date) {
+                            const skipTimeA = new Date(a.skip_date).getTime();
+                            const skipTimeB = new Date(b.skip_date).getTime();
+                            if (skipTimeA !== skipTimeB) {
+                                return skipTimeA - skipTimeB;
+                            }
+                        }
+                        // If same skip date, fall back to creation time
+                        if (a.created_at && b.created_at) {
+                            return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+                        }
+                        return a.queue_number - b.queue_number;
+                    });
+                    console.log(`⏭️ Only skipped numbers remain, returning first (earliest skip date): ${sortedSkipped[0].queue_number}`);
+                    return sortedSkipped[0];
+                }
+                
+                return null;
+            }
+            
+            // Function to reorder buttons in the grid based on current sorting
+            function reorderGridButtons() {
+                const grid = document.getElementById('calledNumbersGrid');
+                if (!grid) return;
+                
+                // Get all button elements (excluding any non-button elements)
+                const buttons = Array.from(grid.children).filter(child => child.tagName === 'BUTTON');
+                
+                if (buttons.length <= 1) return; // No need to reorder if 1 or fewer buttons
+                
+                // Get the current queue data to determine proper order
+                fetch('/api/queue/numbers')
+                    .then(response => response.json())
+                    .then(queueNumbers => {
+                        // Filter waiting and skipped numbers
+                        const waitingNumbers = queueNumbers.filter(q => q.status === 'waiting' || q.status === 'skipped');
+                        
+                        if (waitingNumbers.length === 0) return;
+                        
+                        // Sort the numbers
+                        const sortedNumbers = sortWaitingNumbers(waitingNumbers);
+                        
+                        // Log the sorting for debugging
+                        console.log('🔄 Reordering grid buttons:');
+                        console.log('  - Total buttons found:', buttons.length);
+                        console.log('  - Waiting numbers:', waitingNumbers.length);
+                        console.log('  - Sorted order:', sortedNumbers.map(q => `${q.queue_number}(${q.status}${q.was_skipped === 1 ? ',was_skipped' : ''}${q.skip_date ? `,skip_date=${q.skip_date}` : ''}${q.priority === 1 ? ',PRIORITY' : ''})`));
+                        
+                        // Create a map of number to button for quick lookup
+                        const buttonMap = new Map();
+                        buttons.forEach(btn => {
+                            const number = parseInt(btn.textContent);
+                            if (!isNaN(number)) {
+                                buttonMap.set(number, btn);
+                            }
+                        });
+                        
+                        // Reorder buttons based on sorted numbers
+                        sortedNumbers.forEach(queueEntry => {
+                            const button = buttonMap.get(queueEntry.queue_number);
+                            if (button && button.parentNode) {
+                                // Move button to end (will be in correct order)
+                                grid.appendChild(button);
+                            }
+                        });
+                        
+                        console.log('✅ Grid buttons reordered based on status and arrival time');
+                    })
+                    .catch(error => {
+                        console.error('Error reordering grid buttons:', error);
+                    });
+            }
+            
+            // Function to update the waiting numbers grid from database
+            async function updateCalledNumbersGrid() {
+                const grid = document.getElementById('calledNumbersGrid');
+                if (!grid) return;
+                
+                try {
+                    // Fetch all queue numbers from the main queue
+                    const response = await fetch('/api/queue/numbers');
+                    const queueNumbers = await response.json();
+                    
+                    // Fetch called numbers
+                    const calledResponse = await fetch('/api/called/numbers');
+                    const calledNumbers = await calledResponse.json();
+                    
+                    // Now Serving update removed
+                    
+                    // Clear existing grid
+                    grid.innerHTML = '';
+                    
+                    if (queueNumbers.length === 0) {
+                        grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #94a3b8; padding: 1rem;">No waiting numbers</div>';
+                        // Disable call button when no numbers (but respect split state)
+                        if (callBtn && buttonState !== 'split') {
+                            callBtn.disabled = true;
+                            callBtn.style.opacity = '0.5';
+                            callBtn.style.cursor = 'not-allowed';
+                        }
+                        return;
+                    }
+                    
+                                                                // Filter waiting and skipped numbers (both should be visible in waiting queue)
+                    const waitingNumbers = queueNumbers.filter(q => q.status === 'waiting' || q.status === 'skipped');
+                    
+                    console.log('All queue numbers:', queueNumbers);
+                    console.log('Waiting numbers:', waitingNumbers);
+                    
+                    // Debug: Log each number's status individually
+                    console.log('🔍 Individual number statuses:');
+                    queueNumbers.forEach(q => {
+                        console.log(`  Number ${q.queue_number}: status="${q.status}", was_skipped=${q.was_skipped}`);
+                    });
+                    
+                    // Note: Priority order for calling: 1) Priority numbers, 2) Regular waiting, 3) Skipped numbers
+                    // Numbers with was_skipped=1 are treated as "effectively skipped" and have lowest call priority
+                    
+                    if (waitingNumbers.length === 0) {
+                        grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #94a3b8; padding: 1rem;">No waiting numbers</div>';
+                        // Disable call button when no waiting numbers (but respect split state)
+                        if (callBtn && buttonState !== 'split') {
+                            callBtn.disabled = true;
+                            callBtn.style.opacity = '0.5';
+                            callBtn.style.cursor = 'not-allowed';
+                        }
+                        return;
+                    }
+                    
+                    // Sort waiting numbers using the dedicated sorting function
+                    const sortedWaitingNumbers = sortWaitingNumbers(waitingNumbers);
+                    console.log('Waiting numbers after sorting:', sortedWaitingNumbers);
+                    
+                    // Add waiting numbers in sorted order (priority first, waiting second, skipped last)
+                    sortedWaitingNumbers.forEach(queueEntry => {
+                        const btn = document.createElement('button');
+                        
+                                                                    // Check if this number is currently selected as priority
+                        const isPriority = window.priorityNumber === queueEntry.queue_number;
+                        
+                        // Build class name with priority taking precedence
+                        let btnClass = 'called-number-btn';
+                        if (isPriority) {
+                            btnClass += ' priority';
+                        } else if (queueEntry.status === 'skipped' || queueEntry.was_skipped === 1) {
+                            // This number is either currently skipped or was previously skipped
+                            btnClass += ' skipped';
+                        }
+                    
+                    btn.className = btnClass;
+                    btn.textContent = queueEntry.queue_number;
+                    
+                                            // Build title with priority information
+                        let title = `Waiting: ${queueEntry.entry_text || 'No text'}`;
+                        if (isPriority) {
+                            title += ' (PRIORITY - Click to remove priority)';
+                        } else if (queueEntry.status === 'skipped' || queueEntry.was_skipped === 1) {
+                            title += ' (skipped - will appear at end of queue)';
+                        } else {
+                            title += ' (Click to set priority)';
+                        }
+                        
+                        btn.title = title;
+                        btn.onclick = () => handleNumberClick(queueEntry.queue_number, 'waiting');
+                        grid.appendChild(btn);
+                    });
+                    
+                    // Update button states (but respect split state)
+                    if (buttonState === 'split' && currentNumber) {
+                        // In split state, keep buttons enabled regardless of waiting numbers
+                        if (callBtn) {
+                            callBtn.disabled = false;
+                            callBtn.style.opacity = '1';
+                            callBtn.style.cursor = 'pointer';
+                        }
+                    } else if (waitingNumbers.length > 0) {
+                        // Enable call button when there are waiting numbers
+                        if (callBtn) {
+                            callBtn.disabled = false;
+                            callBtn.style.opacity = '1';
+                            callBtn.style.cursor = 'pointer';
+                        }
+                    } else {
+                        // Only disable if not in split state
+                        if (callBtn && buttonState !== 'split') {
+                            callBtn.disabled = true;
+                            callBtn.style.opacity = '0.5';
+                            callBtn.style.cursor = 'not-allowed';
+                        }
+                    }
+                    
+                    // Preserve button state after updating grid (but not during database clear)
+                    if (typeof updateButtonAppearance === 'function' && !isClearingDatabase) {
+                        console.log(`🔍 Grid update: buttonState = ${buttonState}, currentNumber = ${currentNumber}`);
+                        await updateButtonAppearance();
+                        
+                        // If we're in split state, ensure the complete button is still there
+                        if (buttonState === 'split' && currentNumber) {
+                            console.log(`🔍 Grid update: Recreating complete button for split state`);
+                            let completeBtn = document.getElementById('completeBtn');
+                            if (!completeBtn) {
+                                completeBtn = document.createElement('button');
+                                completeBtn.id = 'completeBtn';
+                                completeBtn.className = 'control-btn complete-btn';
+                                completeBtn.textContent = `Complete ${currentNumber}`;
+                                completeBtn.disabled = false; // Ensure complete button is enabled
+                                completeBtn.style.marginLeft = '0.5rem';
+                                
+                                // Add click event to complete button
+                                completeBtn.addEventListener('click', async () => {
+                                    console.log(`🔘 Complete button clicked for number ${currentNumber}`);
+                                    
+                                    // Clear the auto-reset timeout
+                                    if (buttonTimeout) {
+                                        clearTimeout(buttonTimeout);
+                                        buttonTimeout = null;
+                                    }
+                                    
+                                    // CHANGE STATUS: called → completed
+                                    try {
+                                        const completeResponse = await fetch(`/api/queue/complete/${currentNumber}`, {
+                                            method: 'POST',
+                                            headers: {
+                                                'Content-Type': 'application/json'
+                                            }
+                                        });
+                                        
+                                        if (completeResponse.ok) {
+                                            console.log(`✅ Number ${currentNumber} status changed from called → completed`);
+                                            
+                                            // CRITICAL: Also remove from called_numbers table
+                                            const removeCalledResponse = await fetch(`/api/called/remove/${currentNumber}`, {
+                                                method: 'DELETE'
+                                            });
+                                            
+                                            if (removeCalledResponse.ok) {
+                                                console.log(`✅ Number ${currentNumber} removed from called_numbers table`);
+                                                showNotification(`Number ${currentNumber} completed and removed from called list!`);
+                                            } else {
+                                                console.warn(`⚠️ Failed to remove number ${currentNumber} from called_numbers table`);
+                                                showNotification(`Number ${currentNumber} completed but may still appear in called list`);
+                                            }
+                                            
+                                            // If this was a priority number, remove its priority
+                                            if (window.priorityNumber === currentNumber) {
+                                                try {
+                                                    const clearPriorityResponse = await fetch(`/api/queue/priority/${currentNumber}`, {
+                                                        method: 'DELETE'
+                                                    });
+                                                    
+                                                    if (clearPriorityResponse.ok) {
+                                                        window.priorityNumber = null;
+                                                        console.log(`🎯 Priority removed from completed number ${currentNumber}`);
+                                                        showNotification(`Priority removed from number ${currentNumber}`);
+                                                    } else {
+                                                        console.warn(`⚠️ Failed to remove priority from completed number ${currentNumber}`);
+                                                    }
+                                                } catch (priorityError) {
+                                                    console.warn(`⚠️ Error removing priority from completed number ${currentNumber}:`, priorityError);
+                                                }
+                                            }
+                                        } else {
+                                            console.error(`❌ Failed to complete number ${currentNumber}`);
+                                            showNotification(`Error completing number ${currentNumber}`);
+                                            return;
+                                        }
+                                    } catch (error) {
+                                        console.error(`❌ Error completing number ${currentNumber}:`, error);
+                                        showNotification(`Error completing number ${currentNumber}`);
+                                        return;
+                                    }
+                                    
+                                    // Reset to call state
+                                    buttonState = 'call';
+                                    currentNumber = null;
+                                    await updateButtonAppearance();
+                                    
+                                    // Remove the complete button
+                                    if (completeBtn && completeBtn.parentNode) {
+                                        completeBtn.parentNode.removeChild(completeBtn);
+                                    }
+                                });
+                                
+                                // Insert after the call button
+                                callBtn.parentNode.insertBefore(completeBtn, callBtn.nextSibling);
+                                console.log(`🎨 Recreated Complete button after grid update`);
+                            }
+                        } else {
+                            console.log(`🔍 Grid update: Not in split state, no complete button needed`);
+                        }
+                    } else if (isClearingDatabase) {
+                        console.log(`🔍 Grid update: Database clearing in progress, skipping button state preservation`);
+                    }
+                    
+                } catch (error) {
+                    grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #ef4444; padding: 1rem;">Error loading queue data</div>';
+                    // Disable call button on error
+                    if (callBtn) {
+                        callBtn.disabled = true;
+                        callBtn.style.opacity = '0.5';
+                        callBtn.style.cursor = 'not-allowed';
+                    }
+                }
+            }
+            
+            // Function to update the bingo grid from database
+            async function updateBingoGrid() {
+                console.log('🔄 updateBingoGrid called');
+                const grid = document.getElementById('bingoGrid');
+                if (!grid) {
+                    console.log('❌ bingoGrid not found');
+                    return;
+                }
+                console.log('✅ bingoGrid found');
+                
+                try {
+                    // Fetch all queue numbers from database
+                    const response = await fetch('/api/queue/numbers');
+                    const queueNumbers = await response.json();
+                    
+                    // Clear existing visual states
+                    document.querySelectorAll('.bingo-cell').forEach(cell => {
+                        cell.classList.remove('selected', 'skipped', 'hidden', 'blue-selected', 'priority');
+                    });
+                    
+                    // Process each queue number and update visual state
+                    queueNumbers.forEach(item => {
+                        updateBingoCellVisualState(item.queue_number, item.status, item.was_skipped);
+                    });
+                    
+                    // Also check if there's a priority number that needs to be highlighted
+                    if (window.priorityNumber) {
+                        console.log(`🎯 Checking priority number ${window.priorityNumber} in bingo grid`);
+                        const priorityCell = document.querySelector(`[data-number="${window.priorityNumber}"]`);
+                        if (priorityCell) {
+                            // Force priority styling regardless of database status
+                            priorityCell.classList.remove('selected', 'hidden', 'blue-selected');
+                            priorityCell.classList.add('priority');
+                            console.log(`✅ Priority number ${window.priorityNumber} highlighted in bingo grid`);
+                        }
+                    }
+                    
+                    // Ensure skipped numbers maintain their orange color
+                    queueNumbers.forEach(item => {
+                        if (item.status === 'skipped') {
+                            const skippedCell = document.querySelector(`[data-number="${item.queue_number}"]`);
+                            if (skippedCell && !skippedCell.classList.contains('priority')) {
+                                skippedCell.classList.remove('selected', 'hidden', 'blue-selected');
+                                skippedCell.classList.add('skipped');
+                                console.log(`✅ skipped number ${item.queue_number} maintains orange color`);
+                            }
+                        }
+                    });
+                    
+                    console.log('Visual states updated for all queue numbers');
+                    console.log('Queue loaded from database:', queueNumbers);
+                    
+                } catch (error) {
+                    console.error('Failed to load queue from database:', error);
+                }
+            }
+            
+            // Function to update bingo cell visual state based on status
+            function updateBingoCellVisualState(number, status, wasSkipped = 0) {
+                const cell = document.querySelector(`[data-number="${number}"]`);
+                if (!cell) return;
+                
+                // Remove all status classes first
+                cell.classList.remove('selected', 'skipped', 'hidden', 'blue-selected', 'priority');
+                
+                // Apply appropriate class based on status and was_skipped flag
+                switch (status) {
+                    case 'waiting':
+                        // Check if this is a priority number
+                        if (window.priorityNumber === number) {
+                            cell.classList.add('priority');
+                            console.log(`Number ${number}: Priority (golden/orange)`);
+                        } else if (wasSkipped === 1) {
+                            // This number was previously skipped, show as orange
+                            cell.classList.add('skipped');
+                            console.log(`Number ${number}: Orange (previously skipped)`);
+                        } else {
+                            cell.classList.add('selected', 'blue-selected');
+                            console.log(`Number ${number}: Blue (waiting)`);
+                        }
+                        break;
+                    case 'skipped':
+                        cell.classList.add('skipped'); // Orange when skipped
+                        console.log(`Number ${number}: Orange (skipped)`);
+                        break;
+                    case 'called':
+                        cell.classList.add('hidden'); // Dark when called
+                        console.log(`Number ${number}: Dark (called)`);
+                        break;
+                    case 'completed':
+                        cell.classList.add('hidden'); // Dark when completed
+                        console.log(`Number ${number}: Dark (completed)`);
+                        break;
+                    default:
+                        console.log(`Number ${number}: Unknown status "${status}"`);
+                        break;
+                }
+            }
+            
+            // Function to handle number button clicks for priority selection
+            async function handleNumberClick(queueNumber, status) {
+                if (status === 'waiting') {
+                    try {
+                        // Toggle priority for waiting numbers
+                        if (window.priorityNumber === queueNumber) {
+                            // Remove priority from database
+                            const clearResponse = await fetch(`/api/queue/priority/${queueNumber}`, {
+                                method: 'DELETE'
+                            });
+                            
+                            if (clearResponse.ok) {
+                                window.priorityNumber = null;
+                                console.log(`Removed priority from number ${queueNumber}`);
+                                showNotification(`Priority removed from number ${queueNumber}`);
+                            } else {
+                                showNotification(`Error removing priority from number ${queueNumber}`);
+                                return;
+                            }
+                        } else {
+                            // Set priority in database
+                            const setResponse = await fetch(`/api/queue/priority/${queueNumber}`, {
+                                method: 'POST'
+                            });
+                            
+                            if (setResponse.ok) {
+                                window.priorityNumber = queueNumber;
+                                console.log(`Set priority to number ${queueNumber}`);
+                                showNotification(`Number ${queueNumber} is now priority!`);
+                            } else {
+                                showNotification(`Error setting priority for number ${queueNumber}`);
+                                return;
+                            }
+                        }
+                        
+                        // Update the display to show priority highlighting
+                        await updateCalledNumbersGrid();
+                        await updateBingoGrid(); // Update bingo grid immediately for priority changes
+                        
+                        // Now Serving update removed
+                    } catch (error) {
+                        console.error('Error updating priority:', error);
+                        showNotification(`Error updating priority: ${error.message}`);
+                    }
+                }
+            }
+            
+            // Function to skip the first waiting number (move to skipped queue)
+            async function skipCalledNumber() {
+                try {
+                    // Prevent multiple rapid skip operations
+                    if (window.isSkipping) {
+                        console.log('⏳ Skip operation already in progress, please wait...');
+                        showNotification('⏳ Skip operation already in progress, please wait...');
+                        return;
+                    }
+                    
+                    window.isSkipping = true;
+                    
+                    // Get the current called number to skip
+                    const calledResponse = await fetch('/api/called/numbers');
+                    const calledNumbers = await calledResponse.json();
+                     
+                    if (calledNumbers.length === 0) {
+                        showNotification('No numbers have been called to skip!');
+                        return;
+                    }
+                     
+                    let numberToSkip;
+                    
+                    // Check if there's a priority number that's currently called
+                    if (window.priorityNumber) {
+                        const priorityCalled = calledNumbers.find(cn => cn.queue_number === window.priorityNumber);
+                        if (priorityCalled) {
+                            numberToSkip = window.priorityNumber;
+                            console.log(`🎯 Skipping priority number ${numberToSkip}`);
+                        }
+                    }
+                    
+                    // If no priority number or priority number is not called, use normal flow
+                    if (!numberToSkip) {
+                        // Get the most recently called number to skip (index 0 since called numbers are ordered by most recent first)
+                        numberToSkip = calledNumbers[0].queue_number;
+                    }
+                     
+                    console.log(`⏭️ Starting skip process for number ${numberToSkip}`);
+                    
+                    // First, let's check the current status of this number
+                    const statusCheckResponse = await fetch(`/api/queue/status/${numberToSkip}`);
+                    if (statusCheckResponse.ok) {
+                        const statusData = await statusCheckResponse.json();
+                        console.log(`🔍 Current status of number ${numberToSkip}:`, statusData);
+                    }
+                     
+                    // Mark the number as skipped status
+                    const skipResponse = await fetch(`/api/queue/restore-skipped/${numberToSkip}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                     
+                    console.log(`📡 Skip API response status: ${skipResponse.status}`);
+                     
+                    if (skipResponse.ok) {
+                        const skipResult = await skipResponse.json();
+                        console.log('✅ Queue number marked as skipped:', skipResult);
+                        
+                        // Remove from called numbers
+                        const removeResponse = await fetch(`/api/called/remove/${numberToSkip}`, {
+                            method: 'DELETE'
+                        });
+                         
+                        console.log(`📡 Remove API response status: ${removeResponse.status}`);
+                         
+                        if (removeResponse.ok) {
+                            const removeResult = await removeResponse.json();
+                            console.log('✅ Called number removal successful:', removeResult);
+                            
+                            // Verify the status was actually changed
+                            setTimeout(async () => {
+                                const verifyResponse = await fetch(`/api/queue/status/${numberToSkip}`);
+                                if (verifyResponse.ok) {
+                                    const verifyData = await verifyResponse.json();
+                                    console.log(`🔍 Verification - Status of number ${numberToSkip} after skip:`, verifyData);
+                                }
+                            }, 1000);
+                            
+                            showNotification(`⏭️ Number ${numberToSkip} has been skipped`);
+                            
+                            // Clear priority if this was the priority number
+                            if (window.priorityNumber === numberToSkip) {
+                                window.priorityNumber = null;
+                                console.log(`Cleared priority for skipped number ${numberToSkip}`);
+                            }
+                             
+                            console.log('✅ Skip action completed');
+                            
+                            // Update the displays immediately
+                            await updateCalledNumbersGrid();
+                            await updateBingoGrid();
+                            
+                            // Force a reorder to ensure proper positioning
+                            setTimeout(() => {
+                                reorderGridButtons();
+                            }, 500);
+                        } else {
+                            const removeError = await removeResponse.json();
+                            console.error('❌ Error removing from called numbers:', removeError);
+                            showNotification(`Error removing from called numbers: ${removeError.error || 'Unknown error'}`);
+                        }
+                    } else {
+                        const skipError = await skipResponse.json();
+                        const errorMessage = skipError.error || 'Unknown error';
+                        showNotification(`❌ Skip Error: ${errorMessage} (Status: ${skipResponse.status})`);
+                    }
+                } catch (error) {
+                    console.error('❌ Error in skip function:', error);
+                    const errorMessage = error.message || 'Unknown error occurred';
+                    showNotification(`❌ Skip Error: ${errorMessage}`);
+                } finally {
+                    // Always reset the skipping flag
+                    window.isSkipping = false;
+                }
+            }
+            
+            // Helper function to update displays with retry logic
+            async function updateDisplaysWithRetry(maxRetries = 3, delay = 200) {
+                for (let attempt = 1; attempt <= maxRetries; attempt++) {
+                    try {
+                        console.log(`🔄 Updating displays, attempt ${attempt}/${maxRetries}`);
+                        
+                        // Update both grids
+                        await updateCalledNumbersGrid();
+                        await updateBingoGrid();
+                        
+                        // Verify the skipped number is visible in the waiting queue
+                        const queueResponse = await fetch('/api/queue/numbers');
+                        if (queueResponse.ok) {
+                            const queueNumbers = await queueResponse.json();
+                            const waitingNumbers = queueNumbers.filter(q => q.status === 'waiting');
+                            const skippedNumbers = waitingNumbers.filter(q => q.was_skipped);
+                            
+                            if (skippedNumbers.length > 0) {
+                                console.log(`✅ Skipped numbers visible in waiting queue: ${skippedNumbers.map(q => q.queue_number).join(', ')}`);
+                                return; // Success, exit retry loop
+                            } else {
+                                console.log(`⚠️ No skipped numbers found in waiting queue, attempt ${attempt}`);
+                            }
+                        }
+                        
+                        // If we get here, the update didn't work as expected
+                        if (attempt < maxRetries) {
+                            console.log(`⏳ Waiting ${delay}ms before retry...`);
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            delay *= 1.5; // Increase delay for next retry
+                        }
+                        
+                    } catch (error) {
+                        console.error(`❌ Error updating displays, attempt ${attempt}:`, error);
+                        if (attempt < maxRetries) {
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            delay *= 1.5;
+                        }
+                    }
+                }
+                
+                // If all retries failed, show a warning
+                console.warn('⚠️ Failed to update displays after all retries');
+                showNotification('⚠️ Display update may be incomplete, please refresh if needed');
+            }
+            
+            // Function to complete a called number (when someone actually comes)
+            async function completeCalledNumber() {
+                try {
+                    // Prevent multiple rapid complete operations
+                    if (window.isCompleting) {
+                        console.log('⏳ Complete operation already in progress, please wait...');
+                        showNotification('⏳ Complete operation already in progress, please wait...');
+                        return;
+                    }
+                    
+                    window.isCompleting = true;
+                    
+                    // Get the current called number to complete
+                    const calledResponse = await fetch('/api/called/numbers');
+                    const calledNumbers = await calledResponse.json();
+                     
+                    if (calledNumbers.length === 0) {
+                        showNotification('No numbers have been called to complete!');
+                        return;
+                    }
+                     
+                                        let numberToComplete;
+                    
+                    // Check if there's a priority number that's currently called
+                    if (window.priorityNumber) {
+                        const priorityCalled = calledNumbers.find(cn => cn.queue_number === window.priorityNumber);
+                        if (priorityCalled) {
+                            numberToComplete = window.priorityNumber;
+                            console.log(`🎯 Completing priority number ${numberToComplete}`);
+                        }
+                    }
+                    
+                    // If no priority number or priority number is not called, use normal flow
+                    if (!numberToComplete) {
+                        // Get the most recently called number to complete (index 0 since called numbers are ordered by most recent first)
+                        numberToComplete = calledNumbers[0].queue_number;
+                    }
+                     
+                    // NO AUDIO PLAYBACK - Only database operations
+                     console.log(`✅ Completing number ${numberToComplete} (no audio in sender.html)`);
+                     
+                    console.log(`🔄 Attempting to complete number ${numberToComplete}...`);
+                    console.log(`🔗 API URL: /api/queue/complete/${numberToComplete}`);
+                    
+                    // Mark the number as completed in the queue
+                    const response = await fetch(`/api/queue/complete/${numberToComplete}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                     
+                    console.log(`📡 Complete API response status: ${response.status}`);
+                    console.log(`📡 Complete API response headers:`, response.headers);
+                     
+                    if (response.ok) {
+                        const completeResult = await response.json();
+                        console.log('✅ Queue completion successful:', completeResult);
+                        
+                        // Remove from called numbers
+                        const removeResponse = await fetch(`/api/called/remove/${numberToComplete}`, {
+                            method: 'DELETE'
+                        });
+                         
+                        console.log(`📡 Remove API response status: ${removeResponse.status}`);
+                         
+                        if (removeResponse.ok) {
+                            const removeResult = await removeResponse.json();
+                            console.log('✅ Called number removal successful:', removeResult);
+                            
+                            showNotification(`✅ Number ${numberToComplete} completed successfully!`);
+                            
+                            // Clear priority if this was the priority number
+                            if (window.priorityNumber === numberToComplete) {
+                                window.priorityNumber = null;
+                                console.log(`Cleared priority for completed number ${numberToComplete}`);
+                            }
+                             
+                            console.log('✅ Complete action completed');
+                            // Button reset functionality removed
+                             
+                            await updateCalledNumbersGrid();
+                            await updateBingoGrid(); // Update bingo grid after completing
+                        } else {
+                            const removeError = await removeResponse.json();
+                            console.error('❌ Error removing from called numbers:', removeError);
+                            showNotification(`Error removing from called numbers: ${removeError.error || 'Unknown error'}`);
+                        }
+                    } else {
+                        console.error(`❌ Complete API failed with status: ${response.status}`);
+                        console.error(`❌ Complete API response headers:`, response.headers);
+                        
+                        let completeError;
+                        try {
+                            completeError = await response.json();
+                            console.error('❌ Complete API error response:', completeError);
+                        } catch (parseError) {
+                            console.error('❌ Could not parse error response:', parseError);
+                            completeError = { error: 'Could not parse error response' };
+                        }
+                        
+                        const errorMessage = completeError.error || 'Unknown error';
+                        showNotification(`❌ Complete Error: ${errorMessage} (Status: ${response.status})`);
+                    }
+                } catch (error) {
+                    console.error('❌ Error completing number:', error);
+                    const errorMessage = error.message || 'Unknown error occurred';
+                    showNotification(`❌ Complete Error: ${errorMessage}`);
+                } finally {
+                    // Always reset the completing flag
+                    window.isCompleting = false;
+                }
+            }
+            
+            // Function removed - no longer needed
+            
+            // Function removed - no longer needed
+            
+            // Function removed - no longer needed
+            
+
+            
+            // Show notification function
+            function showNotification(message) {
+                const notification = document.getElementById('notification');
+                const notificationText = document.getElementById('notificationText');
+                notificationText.textContent = message;
+                notification.classList.add('show');
+                
+                // Clear any existing timeout
+                if (window.notificationTimeout) {
+                    clearTimeout(window.notificationTimeout);
+                }
+                
+                // Hide notification after 3 seconds
+                window.notificationTimeout = setTimeout(() => {
+                    hideNotification();
+                }, 3000);
+            }
+            
+            // Hide notification function
+            function hideNotification() {
+                const notification = document.getElementById('notification');
+                notification.classList.remove('show');
+            }
+            
+            // Initialize priority number from database
+            async function initializePriorityFromDatabase() {
+                try {
+                    const response = await fetch('/api/queue/priority');
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.priorityNumber) {
+                            window.priorityNumber = data.priorityNumber;
+                            console.log(`🎯 Priority number ${data.priorityNumber} loaded from database`);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading priority from database:', error);
+                }
+            }
+            
+                        // Initialize bingo grid system
+            function initializeBingoGrid() {
+                const bingoGrid = document.getElementById('bingoGrid');
+                
+                // Create bingo grid with numbers 1-60
+                function createBingoGrid() {
+                    const rows = 3;
+                    const cols = 20;
+                    const totalNumbers = 60;
+                    
+                    for (let row = 0; row < rows; row++) {
+                        for (let col = 0; col < cols; col++) {
+                            const number = row * cols + col + 1;
+                            if (number <= totalNumbers) {
+                                const cell = document.createElement('button');
+                                cell.className = 'bingo-cell';
+                                cell.textContent = number;
+                                cell.dataset.number = number;
+                                cell.type = 'button'; // Prevent form submission
+                                
+                                bingoGrid.appendChild(cell);
+                            }
+                        }
+                    }
+                }
+                
+                // Initialize the grid
+                createBingoGrid();
+            }
+            
+            // Call button toggle functionality
+            let buttonState = 'call'; // 'call', 'split', 'back'
+            let currentNumber = null;
+            let buttonTimeout = null; // Timeout to auto-reset button state
+            let isClearingDatabase = false; // Flag to prevent button state interference during clear
+            let originalTitle = ''; // Store original button title for restoration
+            console.log(`🚀 Initial buttonState: ${buttonState}`);
+            
+            // Function to auto-reset button state after timeout
+            async function resetButtonState() {
+                console.log(`⏰ Auto-resetting button state to Call Next`);
+                buttonState = 'call';
+                currentNumber = null;
+                
+                // Remove the complete button if it exists
+                const completeBtn = document.getElementById('completeBtn');
+                if (completeBtn && completeBtn.parentNode) {
+                    completeBtn.parentNode.removeChild(completeBtn);
+                }
+                
+                await updateButtonAppearance();
+            }
+            
+            // Queue state validation functions
+            async function validateQueueState() {
+                try {
+                    // Add timeout to prevent hanging
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+                    
+                    const queueResponse = await fetch('/api/queue/numbers', {
+                        signal: controller.signal
+                    });
+                    
+                    clearTimeout(timeoutId);
+                    
+                    if (!queueResponse.ok) {
+                        console.error('❌ Failed to fetch queue state for validation');
+                        return { isValid: false, error: 'Failed to fetch queue state' };
+                    }
+                    
+                    const queueNumbers = await queueResponse.json();
+                    
+                    // Ensure queueNumbers is an array
+                    if (!Array.isArray(queueNumbers)) {
+                        console.warn('⚠️ Queue numbers is not an array:', queueNumbers);
+                        return { isValid: false, error: 'Invalid queue data format' };
+                    }
+                    
+                    const waitingNumbers = queueNumbers.filter(q => q && (q.status === 'waiting' || q.status === 'skipped'));
+                    const calledNumbers = queueNumbers.filter(q => q && q.status === 'called');
+                    
+                    return {
+                        isValid: true,
+                        waitingCount: waitingNumbers.length,
+                        calledCount: calledNumbers.length,
+                        totalCount: queueNumbers.length,
+                        hasWaitingNumbers: waitingNumbers.length > 0,
+                        hasCalledNumbers: calledNumbers.length > 0,
+                        queueNumbers: queueNumbers
+                    };
+                } catch (error) {
+                    console.error('❌ Error validating queue state:', error);
+                    if (error.name === 'AbortError') {
+                        return { isValid: false, error: 'Request timeout - server may be slow' };
+                    }
+                    return { isValid: false, error: error.message };
+                }
+            }
+            
+            async function canPerformSkipOperation() {
+                try {
+                    const queueState = await validateQueueState();
+                    if (!queueState.isValid) {
+                        return { canSkip: false, reason: queueState.error };
+                    }
+                    
+                    // Can skip if there are called numbers
+                    if (queueState.hasCalledNumbers) {
+                        return { canSkip: true, reason: 'Called numbers available to skip' };
+                    }
+                    
+                    return { canSkip: false, reason: 'No called numbers to skip' };
+                } catch (error) {
+                    console.error('❌ Error in canPerformSkipOperation:', error);
+                    return { canSkip: false, reason: 'Validation error: ' + error.message };
+                }
+            }
+            
+            async function canCallNextNumber() {
+                try {
+                    const queueState = await validateQueueState();
+                    if (!queueState.isValid) {
+                        return { canCall: false, reason: queueState.error };
+                    }
+                    
+                    // Can call if there are waiting numbers
+                    if (queueState.hasWaitingNumbers) {
+                        return { canCall: true, reason: 'Waiting numbers available to call' };
+                    }
+                    
+                    return { canCall: false, reason: 'No waiting numbers to call' };
+                } catch (error) {
+                    console.error('❌ Error in canCallNextNumber:', error);
+                    return { canCall: false, reason: 'Validation error: ' + error.message };
+                }
+            }
+
+            // Function to update button appearance based on current state
+            async function updateButtonAppearance() {
+                if (!callBtn) return;
+                
+                console.log(`🎨 updateButtonAppearance called with state: ${buttonState}, number: ${currentNumber}`);
+                console.log(`🎨 Button before update - text: ${callBtn.textContent}, class: ${callBtn.className}`);
+                
+                if (buttonState === 'call') {
+                    // Validate if we can call next number with fallback
+                    try {
+                        const callValidation = await canCallNextNumber();
+                        
+                        if (callValidation.canCall) {
+                            // Single button state - can call next
+                            callBtn.textContent = 'Call Next';
+                            callBtn.className = 'control-btn call-btn';
+                            callBtn.disabled = false;
+                            callBtn.style.display = 'block';
+                            console.log(`🎨 Set to single Call Next button (${callValidation.reason})`);
+                        } else {
+                            // No numbers to call - disable button
+                            callBtn.textContent = 'No Numbers to Call';
+                            callBtn.className = 'control-btn call-btn disabled';
+                            callBtn.disabled = true;
+                            callBtn.style.display = 'block';
+                            console.log(`🎨 Set to disabled button (${callValidation.reason})`);
+                        }
+                    } catch (error) {
+                        console.warn('⚠️ Validation failed, using fallback button state:', error);
+                        // Fallback: show basic call button
+                        callBtn.textContent = 'Call Next';
+                        callBtn.className = 'control-btn call-btn';
+                        callBtn.disabled = false;
+                        callBtn.style.display = 'block';
+                    }
+                } else if (buttonState === 'split' && currentNumber && !isClearingDatabase) {
+                    // Split into two buttons state (but not during database clear)
+                    callBtn.textContent = `Skip ${currentNumber}`;
+                    callBtn.className = 'control-btn skip-btn';
+                    callBtn.disabled = false; // Ensure skip button is enabled
+                    callBtn.style.display = 'block';
+                    console.log(`🎨 Set to Skip ${currentNumber} (first of two buttons)`);
+                    
+                    // Create the second button (Complete) if it doesn't exist
+                    let completeBtn = document.getElementById('completeBtn');
+                    if (!completeBtn) {
+                        completeBtn = document.createElement('button');
+                        completeBtn.id = 'completeBtn';
+                        completeBtn.className = 'control-btn complete-btn';
+                        completeBtn.textContent = `Complete ${currentNumber}`;
+                        completeBtn.disabled = false; // Ensure complete button is enabled
+                        completeBtn.style.marginLeft = '0.5rem';
+                        
+                        // Add click event to complete button
+                        completeBtn.addEventListener('click', async () => {
+                            console.log(`🔘 Complete button clicked for number ${currentNumber}`);
+                            
+                            // Validate that we have a valid current number
+                            if (!currentNumber) {
+                                console.warn(`⚠️ Complete operation blocked: No current number`);
+                                showNotification(`Cannot complete: No current number`);
+                                return;
+                            }
+                            
+                            // Clear the auto-reset timeout
+                            if (buttonTimeout) {
+                                clearTimeout(buttonTimeout);
+                                buttonTimeout = null;
+                            }
+                            
+                            // CHANGE STATUS: called → completed
+                            try {
+                                const completeResponse = await fetch(`/api/queue/complete/${currentNumber}`, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json'
+                                    }
+                                });
+                                
+                                if (completeResponse.ok) {
+                                    console.log(`✅ Number ${currentNumber} status changed from called → completed`);
+                                    
+                                    // CRITICAL: Also remove from called_numbers table
+                                    const removeCalledResponse = await fetch(`/api/called/remove/${currentNumber}`, {
+                                        method: 'DELETE'
+                                    });
+                                    
+                                    if (removeCalledResponse.ok) {
+                                        console.log(`✅ Number ${currentNumber} removed from called_numbers table`);
+                                        showNotification(`Number ${currentNumber} completed and removed from called list!`);
+                                    } else {
+                                        console.warn(`⚠️ Failed to remove number ${currentNumber} from called_numbers table`);
+                                        showNotification(`Number ${currentNumber} completed but may still appear in called list`);
+                                    }
+                                    
+                                    // If this was a priority number, remove its priority
+                                    if (window.priorityNumber === currentNumber) {
+                                        try {
+                                            const clearPriorityResponse = await fetch(`/api/queue/priority/${currentNumber}`, {
+                                                method: 'DELETE'
+                                            });
+                                            
+                                            if (clearPriorityResponse.ok) {
+                                                window.priorityNumber = null;
+                                                console.log(`🎯 Priority removed from completed number ${currentNumber}`);
+                                                showNotification(`Priority removed from number ${currentNumber}`);
+                                            } else {
+                                                console.warn(`⚠️ Failed to remove priority from completed number ${currentNumber}`);
+                                            }
+                                        } catch (priorityError) {
+                                            console.warn(`⚠️ Error removing priority from completed number ${currentNumber}:`, priorityError);
+                                        }
+                                    }
+                                } else {
+                                    console.error(`❌ Failed to complete number ${currentNumber}`);
+                                    showNotification(`Error completing number ${currentNumber}`);
+                                    return;
+                                }
+                            } catch (error) {
+                                console.error(`❌ Error completing number ${currentNumber}:`, error);
+                                showNotification(`Error completing number ${currentNumber}`);
+                                return;
+                            }
+                            
+                            // Reset to call state with validation
+                            buttonState = 'call';
+                            currentNumber = null;
+                            
+                            // Update button appearance with proper validation
+                            await updateButtonAppearance();
+                            
+                            // Remove the complete button
+                            if (completeBtn && completeBtn.parentNode) {
+                                completeBtn.parentNode.removeChild(completeBtn);
+                            }
+                            
+                            // Validate final queue state and show appropriate message
+                            const finalQueueState = await validateQueueState();
+                            if (finalQueueState.isValid) {
+                                if (finalQueueState.hasWaitingNumbers) {
+                                    console.log(`🔄 Reset to Call Next state - ${finalQueueState.waitingCount} numbers waiting`);
+                                    showNotification(`Number completed! ${finalQueueState.waitingCount} numbers still waiting.`);
+                                } else {
+                                    console.log(`🔄 Reset to disabled state - no numbers waiting`);
+                                    showNotification(`Number completed! No more numbers in queue.`);
+                                }
+                            } else {
+                                console.log(`🔄 Reset to Call Next state (validation failed)`);
+                            }
+                        });
+                        
+                        // Insert after the call button
+                        callBtn.parentNode.insertBefore(completeBtn, callBtn.nextSibling);
+                        console.log(`🎨 Created Complete button for ${currentNumber}`);
+                    }
+                }
+                
+                console.log(`🎨 Button after update - text: ${callBtn.textContent}, class: ${callBtn.className}`);
+                console.log(`🎨 All control-btn elements:`, document.querySelectorAll('.control-btn'));
+            }
+            
+            if (callBtn) {
+                callBtn.addEventListener('click', async () => {
+                    try {
+                        console.log(`🔍 Button clicked! Current state: ${buttonState}, Current number: ${currentNumber}`);
+                        console.log(`🔍 Button element:`, callBtn);
+                        console.log(`🔍 Button text before: ${callBtn.textContent}`);
+                        console.log(`🔍 Button class before: ${callBtn.className}`);
+                        
+                        if (buttonState === 'call') {
+                            // Validate if we can call next number before proceeding
+                            const callValidation = await canCallNextNumber();
+                            if (!callValidation.canCall) {
+                                console.warn(`⚠️ Call operation blocked: ${callValidation.reason}`);
+                                showNotification(`Cannot call next: ${callValidation.reason}`);
+                                return;
+                            }
+                            
+                            // FIRST: Check for priority numbers in the database
+                            let priorityResponse = await fetch('/api/queue/priority');
+                            let priorityData = null;
+                            
+                            if (priorityResponse.ok) {
+                                priorityData = await priorityResponse.json();
+                                console.log('🔍 Priority check result:', priorityData);
+                            }
+                            
+                            // Determine which number to process
+                            let numberToProcess = null;
+                            let isPriorityNumber = false;
+                            
+                            if (priorityData && priorityData.priorityNumber) {
+                                // Use priority number if it exists
+                                numberToProcess = priorityData.priorityNumber;
+                                isPriorityNumber = true;
+                                console.log(`🎯 Using PRIORITY number: ${numberToProcess}`);
+                            } else {
+                                // Use our local sorted order instead of the API
+                                // Get the current queue data and sort it properly
+                                const queueResponse = await fetch('/api/queue/numbers');
+                                if (queueResponse.ok) {
+                                    const queueNumbers = await queueResponse.json();
+                                    const waitingNumbers = queueNumbers.filter(q => q.status === 'waiting' || q.status === 'skipped');
+                                    
+                                                                                                        if (waitingNumbers.length > 0) {
+                                        // Use the new function to determine next number to call
+                                        const nextNumber = getNextNumberToCall(waitingNumbers);
+                                        if (nextNumber) {
+                                            numberToProcess = nextNumber.queue_number;
+                                            isPriorityNumber = nextNumber.priority === 1;
+                                            console.log(`🎯 Next number to call: ${numberToProcess} (priority=${nextNumber.priority}, was_skipped=${nextNumber.was_skipped}, skip_date=${nextNumber.skip_date || 'none'})`);
+                                        }
+                                    }
+                                }
+                                
+                                // Fallback to API if local sorting fails
+                                if (!numberToProcess) {
+                                    const response = await fetch('/api/queue/earliest-waiting');
+                                    if (response.ok) {
+                                        const data = await response.json();
+                                        if (data.earliestWaiting) {
+                                            numberToProcess = data.earliestWaiting;
+                                            isPriorityNumber = false;
+                                            console.log(`⏰ Fallback: Using EARLIEST waiting number: ${numberToProcess}`);
+                                        }
+                                    }
+                                }
+                            }
+                            
+                            if (numberToProcess) {
+                                currentNumber = numberToProcess;
+                                
+                                // CHANGE STATUS: waiting → called
+                                try {
+                                    const callResponse = await fetch(`/api/queue/call/${numberToProcess}`, {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json'
+                                        }
+                                    });
+                                    
+                                    if (callResponse.ok) {
+                                        const priorityText = isPriorityNumber ? ' (PRIORITY)' : '';
+                                        console.log(`✅ Number ${numberToProcess} status changed from waiting → called${priorityText}`);
+                                        showNotification(`Number ${numberToProcess} called!${priorityText}`);
+                                        
+                                        // Toggle to split state (two buttons)
+                                        buttonState = 'split';
+                                        await updateButtonAppearance();
+                                        console.log(`🔄 Button toggled to split state with number ${numberToProcess}${priorityText}`);
+                                        
+                                        // Auto-reset timeout removed - buttons will stay available until manually clicked
+                                        if (buttonTimeout) {
+                                            clearTimeout(buttonTimeout);
+                                            buttonTimeout = null;
+                                        }
+                                        console.log(`⏰ No auto-reset timeout - buttons will stay available until clicked`);
+                                    } else {
+                                        console.error(`❌ Failed to call number ${numberToProcess}`);
+                                        showNotification(`Error calling number ${numberToProcess}`);
+                                        return;
+                                    }
+                                } catch (error) {
+                                    console.error(`❌ Error calling number ${numberToProcess}:`, error);
+                                    showNotification(`Error calling number ${numberToProcess}`);
+                                    return;
+                                }
+                            } else {
+                                console.log('📋 No waiting numbers to process');
+                                showNotification('No waiting numbers to process');
+                            }
+                        } else if (buttonState === 'split') {
+                            // This is the Skip button being clicked
+                            console.log(`🔘 Skip button clicked for number ${currentNumber}`);
+                            
+                            // Validate skip operation before proceeding
+                            const skipValidation = await canPerformSkipOperation();
+                            if (!skipValidation.canSkip) {
+                                console.warn(`⚠️ Skip operation blocked: ${skipValidation.reason}`);
+                                showNotification(`Cannot skip: ${skipValidation.reason}`);
+                                return;
+                            }
+                            
+                            // Clear the auto-reset timeout
+                            if (buttonTimeout) {
+                                clearTimeout(buttonTimeout);
+                                buttonTimeout = null;
+                            }
+                            
+                            // CHANGE STATUS: called → skipped
+                            try {
+                                const skipResponse = await fetch(`/api/queue/skip/${currentNumber}`, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json'
+                                    }
+                                });
+                                
+                                if (skipResponse.ok) {
+                                    console.log(`✅ Number ${currentNumber} status changed from called → skipped`);
+                                    showNotification(`Number ${currentNumber} skipped!`);
+                                    
+                                    // If this was a priority number, remove its priority
+                                    if (window.priorityNumber === currentNumber) {
+                                        try {
+                                            const clearPriorityResponse = await fetch(`/api/queue/priority/${currentNumber}`, {
+                                                method: 'DELETE'
+                                            });
+                                            
+                                            if (clearPriorityResponse.ok) {
+                                                window.priorityNumber = null;
+                                                console.log(`🎯 Priority removed from skipped number ${currentNumber}`);
+                                                showNotification(`Priority removed from number ${currentNumber}`);
+                                            } else {
+                                                console.warn(`⚠️ Failed to remove priority from skipped number ${currentNumber}`);
+                                            }
+                                        } catch (priorityError) {
+                                            console.warn(`⚠️ Error removing priority from skipped number ${currentNumber}:`, priorityError);
+                                        }
+                                    }
+                                } else {
+                                    console.error(`❌ Failed to skip number ${currentNumber}`);
+                                    showNotification(`Error skipping number ${currentNumber}`);
+                                    return;
+                                }
+                            } catch (error) {
+                                console.error(`❌ Error skipping number ${currentNumber}:`, error);
+                                showNotification(`Error skipping number ${currentNumber}`);
+                                return;
+                            }
+                            
+                            // Reset to call state with validation
+                            buttonState = 'call';
+                            currentNumber = null;
+                            
+                            // Update button appearance with proper validation
+                            await updateButtonAppearance();
+                            
+                            // Remove the complete button if it exists
+                            const completeBtn = document.getElementById('completeBtn');
+                            if (completeBtn && completeBtn.parentNode) {
+                                completeBtn.parentNode.removeChild(completeBtn);
+                            }
+                            
+                            // Validate final queue state and show appropriate message
+                            const finalQueueState = await validateQueueState();
+                            if (finalQueueState.isValid) {
+                                if (finalQueueState.hasWaitingNumbers) {
+                                    console.log(`🔄 Reset to Call Next state - ${finalQueueState.waitingCount} numbers waiting`);
+                                    showNotification(`Number skipped! ${finalQueueState.waitingCount} numbers still waiting.`);
+                                } else {
+                                    console.log(`🔄 Reset to disabled state - no numbers waiting`);
+                                    showNotification(`Number skipped! No more numbers in queue.`);
+                                }
+                            } else {
+                                console.log(`🔄 Reset to Call Next state (validation failed)`);
+                            }
+                        }
+                        
+                        console.log(`🔍 Button text after: ${callBtn.textContent}`);
+                        console.log(`🔍 Current button class: ${callBtn.className}`);
+                        console.log(`🔍 All buttons with class 'control-btn':`, document.querySelectorAll('.control-btn'));
+                    } catch (error) {
+                        console.error('❌ Error in call button toggle:', error);
+                        showNotification('Error toggling button state');
+                    }
+                });
+            }
+            
+            // Initialize the called numbers grid
+            updateCalledNumbersGrid();
+            updateBingoGrid(); // Initialize bingo grid
+            
+            // Initial reordering to ensure proper button order
+            setTimeout(() => reorderGridButtons(), 500);
+            
+            // Initialize priority system
+            window.priorityNumber = priorityNumber;
+            
+            // Initialize previously skipped numbers tracking
+            window.previouslySkippedNumbers = new Set();
+            
+            // Initialize bingo grid
+            initializeBingoGrid();
+            
+            // Initialize priority number from database
+            initializePriorityFromDatabase();
+            
+            // Function to automatically check for and add back skipped numbers
+            async function checkAndAddBackSkippedNumbers() {
+                try {
+                    // Get all queue numbers to check for skipped status
+                    const response = await fetch('/api/queue/numbers');
+                    const queueNumbers = await response.json();
+                    
+                    // Find numbers with skipped status
+                    const skippedNumbers = queueNumbers.filter(q => q.status === 'skipped');
+                    
+                    if (skippedNumbers.length > 0) {
+                        console.log(`🔄 Found ${skippedNumbers.length} skipped numbers, adding them back to waiting queue...`);
+                        
+                        // Process each skipped number
+                        for (const skippedNumber of skippedNumbers) {
+                            try {
+                                // Mark this number as previously skipped before changing status
+                                window.previouslySkippedNumbers = window.previouslySkippedNumbers || new Set();
+                                window.previouslySkippedNumbers.add(skippedNumber.queue_number);
+                                
+                                // Change status from skipped back to waiting
+                                const updateResponse = await fetch(`/api/queue/status/${skippedNumber.queue_number}`, {
+                                    method: 'PUT',
+                                    headers: {
+                                        'Content-Type': 'application/json'
+                                    },
+                                    body: JSON.stringify({ status: 'waiting' })
+                                });
+                                
+                                if (updateResponse.ok) {
+                                    console.log(`✅ Number ${skippedNumber.queue_number} status changed from skipped → waiting (marked as previously skipped)`);
+                                    showNotification(`🔄 Number ${skippedNumber.queue_number} automatically added back to waiting queue`);
+                                } else {
+                                    console.warn(`⚠️ Failed to update number ${skippedNumber.queue_number} status`);
+                                }
+                            } catch (error) {
+                                console.error(`❌ Error updating number ${skippedNumber.queue_number}:`, error);
+                            }
+                        }
+                        
+                        // After processing all skipped numbers, update the displays
+                        await updateCalledNumbersGrid();
+                        await updateBingoGrid();
+                        console.log(`✅ All skipped numbers processed and displays updated`);
+                    }
+                } catch (error) {
+                    console.error('❌ Error checking for skipped numbers:', error);
+                }
+            }
+            
+            // CRITICAL: Function to monitor for multiple called numbers and fix them
+            async function monitorAndFixMultipleCalledNumbers() {
+                try {
+                    // Call the API endpoint to check and fix multiple called numbers
+                    const response = await fetch('/api/queue/enforce-single-called');
+                    
+                    if (!response.ok) {
+                        console.warn('⚠️ Failed to check for multiple called numbers:', response.status);
+                        return;
+                    }
+                    
+                    const result = await response.json();
+                    
+                    if (result.fixed) {
+                        console.log(`🚨 MULTIPLE CALLED NUMBERS FIXED: ${result.message}`);
+                        console.log(`🎯 Kept number: ${result.keptNumber}`);
+                        console.log(`🔄 Reset numbers: ${result.resetNumbers.join(', ')}`);
+                        
+                        // Show notification to user
+                        showNotification(`🚨 Fixed multiple called numbers - kept ${result.keptNumber}, reset ${result.resetNumbers.length} others`);
+                        
+                        // Update displays to reflect the changes
+                        await updateCalledNumbersGrid();
+                        await updateBingoGrid();
+                        await updateNowServing();
+                        
+                        // Clear any processed calls tracking to ensure audio plays for the kept number
+                        if (window.processedCalledNumbers) {
+                            window.processedCalledNumbers.clear();
+                            console.log('🧹 Cleared processed calls tracking after fixing multiple called numbers');
+                        }
+                    } else if (result.calledCount > 1) {
+                        // This shouldn't happen if the API is working correctly, but log it
+                        console.warn(`⚠️ API reports ${result.calledCount} called numbers but didn't fix them:`, result.message);
+                    } else {
+                        // Normal case - 0 or 1 called numbers
+                        console.log(`✅ Called numbers check: ${result.message}`);
+                    }
+                } catch (error) {
+                    console.error('❌ Error monitoring multiple called numbers:', error);
+                }
+            }
+            
+            // Initialize Now Serving display
+            updateNowServing();
+            
+            // Refresh queue data every 2 seconds for better performance
+            setInterval(updateCalledNumbersGrid, 2000);
+            setInterval(updateBingoGrid, 2000); // Refresh bingo grid every 2 seconds for better performance
+            setInterval(updateNowServing, 2000); // Check for priority numbers every 2 seconds
+            
+            // Reorder grid buttons every 2 seconds to maintain proper sorting
+            setInterval(reorderGridButtons, 2000);
+            
+            // Check for and automatically add back skipped numbers every 2 seconds
+            setInterval(checkAndAddBackSkippedNumbers, 2000);
+            
+            // CRITICAL: Monitor for multiple called numbers every 2 seconds and fix them
+            setInterval(monitorAndFixMultipleCalledNumbers, 2000);
+        });
+        
+        // Clear all database entries functionality
+        async function clearAllDatabase() {
+            console.log('clearAllDatabase function called!');
+            
+            // Show custom confirmation modal instead of browser confirm()
+            showClearConfirmation();
+        }
+        
+        // Custom confirmation modal for clearing database
+        function showClearConfirmation() {
+            // Create modal HTML
+            const modalHTML = `
+                <div id="clearConfirmModal" class="clear-confirm-modal">
+                    <div class="clear-confirm-content">
+                        <h3>⚠️ Clear All Database?</h3>
+                        <p>Are you sure you want to clear ALL database entries?</p>
+                        <p><strong>This action cannot be undone!</strong></p>
+                        <div class="clear-confirm-buttons">
+                            <button id="clearConfirmYes" class="clear-confirm-btn clear-confirm-yes">Yes, Clear All</button>
+                            <button id="clearConfirmNo" class="clear-confirm-btn clear-confirm-no">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            
+            // Add event listeners
+            document.getElementById('clearConfirmYes').addEventListener('click', async () => {
+                console.log('🔄 Clear: User confirmed database clear');
+                
+                // IMMEDIATELY check and reset button state if it's in split state
+                if (callBtn) {
+                    const currentText = callBtn.textContent;
+                    if (currentText.includes('Skip') || currentText.includes('Complete')) {
+                        console.log('🔄 Clear: IMMEDIATE reset - Button was in split state, forcing to Call Next');
+                        callBtn.textContent = 'Call Next';
+                        callBtn.className = 'control-btn call-btn';
+                        
+                        // Also reset the variables immediately
+                        if (typeof buttonState !== 'undefined') {
+                            buttonState = 'call';
+                            currentNumber = null;
+                            console.log('🔄 Clear: IMMEDIATE reset - buttonState set to "call"');
+                        }
+                    }
+                }
+                
+                hideClearConfirmation();
+                await performDatabaseClear();
+            });
+            
+            document.getElementById('clearConfirmNo').addEventListener('click', () => {
+                console.log('🔄 Clear: User cancelled database clear');
+                hideClearConfirmation();
+            });
+            
+            // Show modal
+            document.getElementById('clearConfirmModal').classList.add('show');
+        }
+        
+        // Hide confirmation modal
+        function hideClearConfirmation() {
+            const modal = document.getElementById('clearConfirmModal');
+            if (modal) {
+                modal.classList.remove('show');
+                setTimeout(() => {
+                    if (modal.parentNode) {
+                        modal.parentNode.removeChild(modal);
+                    }
+                }, 300);
+            }
+        }
+        
+        // Perform the actual database clearing
+        async function performDatabaseClear() {
+            // Set clearing flag to prevent button state interference
+            isClearingDatabase = true;
+            console.log('🔄 Clear: Set isClearingDatabase flag to true');
+            
+            try {
+                // Show loading state
+                const clearButton = document.querySelector('.corner-button-4');
+                originalTitle = clearButton.title; // Store in the global variable
+                clearButton.title = 'Clearing...';
+                clearButton.style.opacity = '0.6';
+                
+                // Clear all queue numbers
+                const queueResponse = await fetch('/api/queue/clear-all', {
+                    method: 'DELETE'
+                });
+                
+                if (!queueResponse.ok) {
+                    throw new Error('Failed to clear queue numbers');
+                }
+                
+                // Clear all called numbers
+                const calledResponse = await fetch('/api/called/clear-all', {
+                    method: 'DELETE'
+                });
+                
+                if (!calledResponse.ok) {
+                    throw new Error('Failed to clear called numbers');
+                }
+                
+                // Clear SQLite sequence (reset auto-increment counters)
+                const sequenceResponse = await fetch('/api/database/clear-sequence', {
+                    method: 'DELETE'
+                });
+                
+                if (!sequenceResponse.ok) {
+                    console.warn('Warning: Failed to clear SQLite sequence, trying alternative method...');
+                    
+                    // Try alternative method: reset sequences to 0
+                    const resetResponse = await fetch('/api/database/reset-sequences', {
+                        method: 'DELETE'
+                    });
+                    
+                    if (!resetResponse.ok) {
+                        console.warn('Warning: Failed to reset SQLite sequences, but continuing...');
+                    } else {
+                        const resetResult = await resetResponse.json();
+                        console.log('✅ SQLite sequences reset successfully:', resetResult);
+                    }
+                } else {
+                    const sequenceResult = await sequenceResponse.json();
+                    console.log('✅ SQLite sequence cleared successfully:', sequenceResult);
+                }
+                
+                // Clear priority when database is cleared
+                window.priorityNumber = null;
+                
+                // Reset toggle button state to initial "Call Next" state
+                buttonState = 'call';
+                currentNumber = null;
+                
+                // Clear any existing auto-reset timeout
+                if (buttonTimeout) {
+                    clearTimeout(buttonTimeout);
+                    buttonTimeout = null;
+                    console.log('🔄 Clear: Cleared auto-reset timeout');
+                }
+                
+                console.log('🔄 Clear: Reset buttonState to "call"');
+                console.log('🔄 Clear: Reset currentNumber to null');
+                
+                // Check if button was in split state and force reset
+                if (callBtn) {
+                    // Check current button state and force reset if needed
+                    if (callBtn.textContent.includes('Skip') || callBtn.textContent.includes('Complete')) {
+                        console.log('🔄 Clear: Button was in split state, forcing reset to Call Next');
+                        callBtn.textContent = 'Call Next';
+                        callBtn.className = 'control-btn call-btn';
+                    }
+                }
+                
+                // Remove the complete button if it exists (multiple removal methods)
+                let completeBtn = document.getElementById('completeBtn');
+                if (completeBtn && completeBtn.parentNode) {
+                    completeBtn.parentNode.removeChild(completeBtn);
+                    console.log('🔄 Clear: Removed complete button by ID');
+                }
+                
+                // Also remove by class name to catch any other complete buttons
+                const allCompleteBtns = document.querySelectorAll('.control-btn.complete-btn');
+                allCompleteBtns.forEach(btn => {
+                    if (btn.parentNode) {
+                        btn.parentNode.removeChild(btn);
+                        console.log('🔄 Clear: Removed complete button by class');
+                    }
+                });
+                
+                // Also remove any buttons with text containing "Complete"
+                const allButtons = document.querySelectorAll('button');
+                allButtons.forEach(btn => {
+                    if (btn.textContent.includes('Complete') && btn !== callBtn) {
+                        if (btn.parentNode) {
+                            btn.parentNode.removeChild(btn);
+                            console.log('🔄 Clear: Removed button with Complete text');
+                        }
+                    }
+                });
+                
+                // Force button to Call Next state BEFORE grid updates
+                if (callBtn) {
+                    callBtn.textContent = 'Call Next';
+                    callBtn.className = 'control-btn call-btn';
+                    console.log('🔄 Clear: Force button to Call Next state');
+                }
+                
+                // Refresh all displays first
+                await updateCalledNumbersGrid();
+                await updateBingoGrid(); // Refresh bingo grid after clearing
+                
+                // FORCE button back to Call Next state AFTER grid updates
+                if (callBtn) {
+                    callBtn.textContent = 'Call Next';
+                    callBtn.className = 'control-btn call-btn';
+                    console.log('🔄 Clear: Force button back to Call Next state AFTER grid updates');
+                }
+                
+                // Update button appearance AFTER grid updates to ensure proper state
+                if (typeof updateButtonAppearance === 'function') {
+                    await updateButtonAppearance();
+                    console.log('🔄 Clear: Called updateButtonAppearance');
+                }
+                
+                // FINAL FORCE to ensure button state is correct
+                if (callBtn) {
+                    callBtn.textContent = 'Call Next';
+                    callBtn.className = 'control-btn call-btn';
+                    console.log('🔄 Clear: FINAL force button to Call Next state');
+                }
+                
+                // FINAL cleanup - remove any remaining Complete buttons
+                const remainingCompleteBtns = document.querySelectorAll('.control-btn.complete-btn, button[id="completeBtn"]');
+                remainingCompleteBtns.forEach(btn => {
+                    if (btn.parentNode && btn !== callBtn) {
+                        btn.parentNode.removeChild(btn);
+                        console.log('🔄 Clear: FINAL cleanup - removed remaining complete button');
+                    }
+                });
+                
+                // AGGRESSIVE cleanup - remove ALL buttons except the main call button
+                const allButtonsInClear = document.querySelectorAll('button');
+                allButtonsInClear.forEach(btn => {
+                    if (btn !== callBtn && (btn.textContent.includes('Complete') || btn.textContent.includes('Skip'))) {
+                        if (btn.parentNode) {
+                            btn.parentNode.removeChild(btn);
+                            console.log('🔄 Clear: AGGRESSIVE cleanup - removed button:', btn.textContent);
+                        }
+                    }
+                });
+                
+                // Force a delay and then check again
+                setTimeout(() => {
+                    console.log('🔄 Clear: Delayed cleanup check');
+                    const finalCheck = document.querySelectorAll('button');
+                    finalCheck.forEach(btn => {
+                        if (btn !== callBtn && (btn.textContent.includes('Complete') || btn.textContent.includes('Skip'))) {
+                            if (btn.parentNode) {
+                                btn.parentNode.removeChild(btn);
+                                console.log('🔄 Clear: DELAYED cleanup - removed button:', btn.textContent);
+                            }
+                        }
+                    });
+                    
+                    // Final verification
+                    if (callBtn) {
+                        callBtn.textContent = 'Call Next';
+                        callBtn.className = 'control-btn call-btn';
+                        console.log('🔄 Clear: DELAYED final verification - button set to Call Next');
+                    }
+                }, 500);
+                
+                // Show success notification
+                showNotification('All database entries and counters cleared successfully!');
+                
+                console.log('All database entries and counters cleared successfully');
+                console.log('🔄 Toggle button reset to Call Next state');
+                
+                // Debug: Log all buttons after clear operation
+                console.log('🔍 DEBUG: All buttons after clear operation:');
+                const allButtonsAfterClear = document.querySelectorAll('button');
+                allButtonsAfterClear.forEach((btn, index) => {
+                    console.log(`🔍 Button ${index}:`, {
+                        text: btn.textContent,
+                        id: btn.id,
+                        className: btn.parentNode ? btn.parentNode.className : 'no parent'
+                    });
+                });
+                
+                // Auto-reload page after successful clear to ensure clean state
+                console.log('🔄 Clear: Auto-reloading page in 2 seconds for clean state...');
+                showNotification('Database cleared! Page will reload in 2 seconds for clean state.');
+                
+                setTimeout(() => {
+                    console.log('🔄 Clear: Reloading page now...');
+                    window.location.reload();
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Error clearing database:', error);
+                showNotification('Error clearing database. Please try again.');
+            } finally {
+                // Reset clearing flag
+                isClearingDatabase = false;
+                console.log('🔄 Clear: Reset isClearingDatabase flag to false');
+                
+                // Restore button state
+                const clearButton = document.querySelector('.corner-button-4');
+                if (originalTitle) {
+                    clearButton.title = originalTitle;
+                } else {
+                    clearButton.title = 'Clear All Database Entries';
+                }
+                clearButton.style.opacity = '1';
+            }
+        }
+        
+        // Fullscreen functionality
+        function goFullscreen() {
+            const docElm = document.documentElement;
+            const fullscreenButton = document.querySelector('.corner-button-3');
+            
+            // Check if already in fullscreen
+            if (document.fullscreenElement || 
+                document.webkitFullscreenElement || 
+                document.mozFullScreenElement || 
+                document.msFullscreenElement) {
+                // Exit fullscreen
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                fullscreenButton.title = "Fullscreen";
+            } else {
+                // Enter fullscreen
+                if (docElm.requestFullscreen) {
+                    docElm.requestFullscreen();
+                } else if (docElm.webkitRequestFullscreen) {
+                    docElm.webkitRequestFullscreen();
+                } else if (docElm.mozRequestFullScreen) {
+                    docElm.mozRequestFullScreen();
+                } else if (docElm.msRequestFullscreen) {
+                    docElm.msRequestFullscreen();
+                }
+                fullscreenButton.title = "Exit Fullscreen";
+            }
+        }
+
+        // Mouse movement detection with delay for fullscreen button
+        let mouseTimeout;
+        const fullscreenButton = document.querySelector('.corner-button-3');
+        const clearAllButton = document.querySelector('.corner-button-4');
+
+        // Debug: Check if buttons are found
+        console.log('Fullscreen button found:', fullscreenButton);
+        console.log('Clear All button found:', clearAllButton);
+
+        document.addEventListener('mousemove', function() {
+            // Show buttons
+            if (fullscreenButton) fullscreenButton.classList.add('show');
+            if (clearAllButton) clearAllButton.classList.add('show');
+            
+            // Clear existing timeout
+            clearTimeout(mouseTimeout);
+            
+            // Hide buttons after 1 second of no mouse movement
+            mouseTimeout = setTimeout(function() {
+                if (fullscreenButton) fullscreenButton.classList.remove('show');
+                if (clearAllButton) clearAllButton.classList.remove('show');
+            }, 1000);
+        });
+
+        // Safety condition: Handle window close/unload to prevent stuck "called" numbers
+        window.addEventListener('beforeunload', function(event) {
+            console.log('🚨 Window is closing - sending cleanup signal...');
+            
+            // Use sendBeacon for reliable cleanup even when page is closing
+            if (navigator.sendBeacon) {
+                // Send cleanup signal to server
+                const cleanupData = JSON.stringify({ action: 'cleanup_called_numbers' });
+                const success = navigator.sendBeacon('/api/safety/cleanup', cleanupData);
+                
+                if (success) {
+                    console.log('✅ Cleanup signal sent successfully');
+                } else {
+                    console.warn('⚠️ Failed to send cleanup signal');
+                }
+            } else {
+                // Fallback for browsers that don't support sendBeacon
+                console.warn('⚠️ sendBeacon not supported, using fallback method');
+                
+                // Try to make a synchronous request (less reliable)
+                try {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', '/api/safety/cleanup', false); // Synchronous
+                    xhr.setRequestHeader('Content-Type', 'application/json');
+                    xhr.send(JSON.stringify({ action: 'cleanup_called_numbers' }));
+                    
+                    if (xhr.status === 200) {
+                        console.log('✅ Fallback cleanup completed');
+                    } else {
+                        console.warn('⚠️ Fallback cleanup failed');
+                    }
+                } catch (error) {
+                    console.error('❌ Fallback cleanup error:', error);
+                }
+            }
+        });
+        
+        // Additional safety: Handle page visibility change (tab switching, etc.)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                console.log('📱 Page became hidden - this might indicate the page is being closed');
+                // Note: We don't do cleanup here as the page might just be minimized
+                // The beforeunload event will handle actual closing
+            } else {
+                console.log('📱 Page became visible again');
+            }
+        });
+        
+        // Video popup and button removed
+    </script>
+</body>
+</html>
